@@ -1,58 +1,132 @@
 import "./styles/tokens.css";
 import "./styles/components.css";
 import "./styles/lobby.css";
-import { icon, stick, burst, storedBytes } from "./ui.js";
-import { topScores } from "./scores.js";
+import "./styles/shell.css";
+import { icon, stick, burst, storedBytes, bindSliders } from "./ui.js";
+import { bestScore } from "./scores.js";
+import { lineup, extras } from "./registry.js";
+import * as sensors from "./sensors/manager.js";
+import { createRunner } from "./runner.js";
 
-const SLOTS = 5;
-const ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
-const games = Object.values(import.meta.glob("./games/*.js", { eager: true })).map((m) => m.default ?? m);
+const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const ACCENT = { camera: "accent-camera", mic: "accent-mic", tilt: "accent-tilt" };
+const PILL_STATE = { on: "on", off: "off", denied: "denied", missing: "off" };
+const games = new Map([...lineup.filter((s) => s.game).map((s) => [s.id, s.game]), ...extras.map((g) => [g.id, g])]);
 
-const cabinet = (g) => `
-  <article class="cabinet accent-${g.sensors[0]}" data-sensor="${g.sensors[0]}">
-    <h3 class="cabinet__marquee">${esc(g.name)}</h3>
-    <div class="cabinet__screen">${icon(g.sensors[0])}</div>
-    <div class="cabinet__deck">
-      <div class="cabinet__controls" aria-hidden="true">${stick()}<span class="knobs"><span class="knob"></span><span class="knob" style="--accent: var(--cyan)"></span></span></div>
-      <div class="cabinet__pills">${g.sensors.map((s) => `<span class="pill" data-sensor="${s}" data-state="off">${s}</span>`).join("")}</div>
-      <p class="cabinet__hint">${esc(g.hint)}</p>
-      <button class="btn btn--primary btn--block" data-game="${g.id}">Play</button>
-    </div>
-  </article>`;
-
-const EMPTY_ACCENT = ["pink", "cyan", "orange", "violet", "yellow"];
-const empty = (n) => `
-  <article class="cabinet cabinet--empty" style="--accent: var(--${EMPTY_ACCENT[(n - 1) % 5]})">
-    <h3 class="cabinet__marquee">Slot ${n}</h3>
-    <div class="cabinet__screen">${icon("empty")}</div>
-    <div class="cabinet__deck">
-      <div class="cabinet__controls" aria-hidden="true">${stick()}<span class="knobs"><span class="knob"></span><span class="knob" style="--accent: var(--cyan)"></span></span></div>
-      <p class="cabinet__hint">No game in this machine yet.</p>
-      <button class="btn btn--primary btn--block" disabled>Soon</button>
-    </div>
-  </article>`;
-
-document.querySelector("#cabinets").innerHTML =
-  games.map(cabinet).join("") + Array.from({ length: Math.max(0, SLOTS - games.length) }, (_, i) => empty(games.length + i + 1)).join("");
-// ponytail: Play buttons get wired when the first game and the game runner land.
-
-function renderBoard() {
-  const rows = topScores(8);
-  document.querySelector("#board").innerHTML = rows.length
-    ? `<table class="board"><tbody>${rows
-        .map((r, i) => `<tr><td>${ORD[i]}</td><td>${esc(r.initials)}</td><td>${esc(r.game)}</td><td>${r.score}</td></tr>`)
-        .join("")}</tbody></table>`
-    : `<p class="insert-coin"><span>Insert coin</span><small>No scores yet tonight. Yours stay here until someone reloads the page.</small></p>`;
+/* ---------- Sensor bar ---------- */
+const LABEL = { camera: "Camera", mic: "Mic", tilt: "Tilt" };
+function renderSensorBar() {
+  $("#sensor-items").innerHTML = sensors.SENSORS.map((s) => {
+    const st = sensors.getState(s);
+    const word = { on: "ON", off: "OFF", denied: "DENIED", missing: "OFF" }[st];
+    const btn = { on: "Turn off", off: "Turn on", denied: "Blocked", missing: "Not found" }[st];
+    const title = st === "denied" ? ` title="Allow the ${s} in your browser's site settings, then reload"` : st === "missing" ? ` title="This device has no ${s}"` : "";
+    return `<div class="sensor-bar__item">
+      <span class="pill" data-sensor="${s}" data-state="${PILL_STATE[st]}">${LABEL[s]} ${word}</span>
+      <button class="btn btn--ghost" data-toggle="${s}" ${st === "denied" || st === "missing" ? "disabled" : ""}${title}
+        aria-label="${btn} ${LABEL[s].toLowerCase()}">${btn}</button>
+    </div>`;
+  }).join("");
 }
-renderBoard();
-for (const b of document.querySelectorAll(".burst")) b.innerHTML = burst();
+$("#sensor-items").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-toggle]");
+  if (b) sensors.toggle(b.dataset.toggle);
+});
+const mic = $("#mic-sens");
+mic.addEventListener("input", () => sensors.setMicSensitivity(+mic.value));
+bindSliders();
 
-document.querySelector("#stored").textContent = storedBytes();
+/* ---------- Cabinets ---------- */
+const scoreText = (id) => (bestScore(id) == null ? "None yet" : String(bestScore(id)));
+function cabinet(slot) {
+  const first = slot.sensors[0];
+  const playable = !!slot.game;
+  return `
+  <article class="cabinet ${ACCENT[first] ?? ""}" ${first ? `data-sensor="${first}"` : ""}>
+    <h3 class="cabinet__marquee">${esc(slot.name)}</h3>
+    <div class="cabinet__screen">${icon(first ?? "empty")}</div>
+    <div class="cabinet__deck">
+      <div class="cabinet__controls" aria-hidden="true">${stick()}<span class="knobs"><span class="knob"></span><span class="knob" style="--accent: var(--cyan)"></span></span></div>
+      <div class="cabinet__pills" aria-label="Uses">${slot.sensors.map((s) => `<span class="pill" data-sensor="${s}" data-state="${PILL_STATE[sensors.getState(s)]}">${s}</span>`).join("")}</div>
+      <p class="cabinet__best"><span class="label">Best this session</span><span class="score score--sm" data-best="${slot.id}">${scoreText(slot.id)}</span></p>
+      ${playable
+        ? `<button class="btn btn--primary btn--block" data-play="${slot.id}">Play</button>`
+        : `<button class="btn btn--primary btn--block" disabled>Soon</button>`}
+    </div>
+  </article>`;
+}
+$("#cabinets").innerHTML = lineup.map(cabinet).join("");
+
+$("#bench").innerHTML = extras.length
+  ? extras.map((g) => `
+    <div class="bench__row">
+      <div><p class="bench__name">${esc(g.name)}</p><p class="muted">${g.sensors.length ? g.sensors.join(", ") : "Keyboard only"}</p></div>
+      <span class="score score--sm" data-best="${g.id}">${scoreText(g.id)}</span>
+      <button class="btn btn--primary" data-play="${g.id}">Play</button>
+    </div>`).join("")
+  : `<p class="muted">No test games.</p>`;
+
+function refreshBest() {
+  for (const el of document.querySelectorAll("[data-best]")) el.textContent = scoreText(el.dataset.best);
+}
+
+/* ---------- Camera preview (mirrored) ---------- */
+const previewVideo = Object.assign(document.createElement("video"), { muted: true, playsInline: true, autoplay: true });
+previewVideo.setAttribute("aria-label", "Your camera, mirrored");
+function renderPreview() {
+  const st = sensors.getState("camera");
+  if (st === "on") {
+    previewVideo.srcObject = sensors.video.srcObject;
+    $("#preview").replaceChildren(previewVideo);
+    previewVideo.play().catch(() => {});
+    return;
+  }
+  previewVideo.srcObject = null;
+  const msg = { off: "The camera is off.", denied: "The camera is blocked. Allow it in your browser's site settings to use camera games.", missing: "No camera on this device. Camera games use the keyboard." }[st];
+  $("#preview").innerHTML = `<div class="preview__empty accent-camera">${icon("camera")}<p>${msg}</p>${st === "off" ? `<button class="btn btn--primary" data-toggle-cam>Turn on camera</button>` : ""}</div>`;
+}
+$("#preview").addEventListener("click", (e) => { if (e.target.closest("[data-toggle-cam]")) sensors.enable("camera"); });
+
+/* ---------- Live sensor state everywhere ---------- */
+function refreshSensors() {
+  renderSensorBar();
+  renderPreview();
+  for (const pill of document.querySelectorAll(".cabinet__pills .pill")) pill.dataset.state = PILL_STATE[sensors.getState(pill.dataset.sensor)];
+}
+sensors.onChange(refreshSensors);
+refreshSensors();
+sensors.detect();
+
+/* ---------- Views ---------- */
+let bg = null, lastPlay = null;
+const runner = createRunner($("#runner"), {
+  onExit() {
+    $("#runner").hidden = true;
+    $("#lobby").hidden = false;
+    refreshBest();
+    bg?.pause(false);
+    lastPlay?.focus();
+  },
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-play]");
+  if (!b) return;
+  lastPlay = b;
+  $("#lobby").hidden = true;
+  $("#runner").hidden = false;
+  bg?.pause(true);
+  scrollTo(0, 0);
+  runner.play(games.get(b.dataset.play));
+});
+
+/* ---------- Decoration ---------- */
+for (const b of document.querySelectorAll(".burst")) b.innerHTML = burst();
+$("#stored").textContent = storedBytes();
 
 // Three.js loads after the lobby is on screen.
 import("./lobby-bg.js").then(({ startLobbyBg }) => {
-  const bg = startLobbyBg(document.querySelector(".lobby-bg"));
+  bg = startLobbyBg(document.querySelector(".lobby-bg"));
   if (!bg) return;
   for (const el of document.querySelectorAll(".cabinet[data-sensor]")) {
     const on = () => bg.focus(el.dataset.sensor);

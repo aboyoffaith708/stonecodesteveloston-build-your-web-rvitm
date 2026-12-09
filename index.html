@@ -8,7 +8,19 @@
   </head>
   <body>
     <canvas class="lobby-bg" aria-hidden="true"></canvas>
-    <div class="lobby">
+
+    <header class="sensor-bar" aria-label="Sensors">
+      <div class="sensor-bar__inner">
+        <span class="label sensor-bar__title">Sensors</span>
+        <div class="sensor-bar__items" id="sensor-items"></div>
+        <div class="field sensor-bar__mic">
+          <div class="field__row"><label class="label" for="mic-sens">Mic sensitivity</label><output for="mic-sens" style="--accent: var(--cyan)"></output></div>
+          <input class="slider" id="mic-sens" type="range" min="0" max="100" value="50" style="--accent: var(--cyan)" />
+        </div>
+      </div>
+    </header>
+
+    <div class="lobby" id="lobby">
       <header class="lobby__top">
         <div class="lobby__title">
           <span class="burst burst--spin lobby__burst-a" aria-hidden="true"></span>
@@ -18,23 +30,39 @@
         </div>
         <div class="led privacy" aria-live="polite">
           <span class="privacy__count"><span class="label">Stored</span><span class="score" id="stored">0</span><span class="label">bytes</span></span>
-          <p><strong>Nothing leaves this tab.</strong> Camera, mic and scores stay in memory, and a reload wipes them.</p>
+          <p><strong>Nothing leaves this tab.</strong> Camera, mic and scores stay in memory, and closing the tab wipes them.</p>
         </div>
       </header>
 
       <main>
-        <h2 class="sr-only">Cabinets</h2>
+        <h2 class="sr-only">Games</h2>
         <div class="cabinets" id="cabinets"></div>
       </main>
 
-      <footer class="lobby__bottom">
-        <section class="led lobby__board" aria-labelledby="board-title">
-          <h2 id="board-title" class="board-title">High scores</h2>
-          <div id="board"></div>
+      <section class="lobby__panels" aria-label="Camera and sensor information">
+        <section class="led lobby__panel" aria-labelledby="preview-title">
+          <h2 id="preview-title" class="board-title">Camera preview</h2>
+          <div class="preview" id="preview"></div>
         </section>
-        <p class="lobby__note">Pick a machine with the mouse, or Tab then Enter. <a href="/styleguide">Styleguide</a></p>
-      </footer>
+        <section class="led lobby__panel" aria-labelledby="about-title">
+          <h2 id="about-title" class="board-title">About the sensors</h2>
+          <dl class="about">
+            <div><dt class="pill" data-sensor="camera" data-state="on">Camera</dt><dd>Finds where your face is, so you can aim, duck and chomp.</dd></div>
+            <div><dt class="pill" data-sensor="mic" data-state="on">Mic</dt><dd>Hears how loud you are, never what you say.</dd></div>
+            <div><dt class="pill" data-sensor="tilt" data-state="on">Tilt</dt><dd>On a phone, reads how you hold it so you can steer.</dd></div>
+          </dl>
+          <p class="about__promise">Nothing is stored. Nothing leaves your device. Scores reset when you close the tab.</p>
+        </section>
+        <section class="led lobby__panel" aria-labelledby="bench-title">
+          <h2 id="bench-title" class="board-title">Test bench</h2>
+          <div class="bench" id="bench"></div>
+          <p class="lobby__note"><a href="/styleguide">Styleguide</a></p>
+        </section>
+      </section>
     </div>
+
+    <section class="runner" id="runner" hidden aria-label="Game"></section>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

@@ -43,14 +43,15 @@ export async function detect() {
   set("tilt", (await hasTilt()) ? "off" : "missing");
 }
 
-// iOS asks permission before any event fires, so treat it as present. Elsewhere, wait briefly for a real reading.
+// Listen briefly for a real reading. With none, a touch device that gates tilt behind a permission
+// (iPhone, and some Chrome builds) still counts as having it; a laptop does not.
 function hasTilt() {
   if (!("DeviceOrientationEvent" in window)) return Promise.resolve(false);
-  if (typeof DeviceOrientationEvent.requestPermission === "function") return Promise.resolve(true);
+  const gated = typeof DeviceOrientationEvent.requestPermission === "function" && navigator.maxTouchPoints > 0;
   return new Promise((resolve) => {
     const done = (ok) => { removeEventListener("deviceorientation", probe); clearTimeout(timer); resolve(ok); };
     const probe = (e) => { if (e.beta != null) done(true); };
-    const timer = setTimeout(() => done(false), 600); // ponytail: laptops fire nothing or nulls; 600ms is the knob
+    const timer = setTimeout(() => done(gated), 600); // ponytail: laptops fire nothing or nulls; 600ms is the knob
     addEventListener("deviceorientation", probe);
   });
 }

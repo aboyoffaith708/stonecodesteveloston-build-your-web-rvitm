@@ -39,7 +39,7 @@ export function startLobbyBg(canvas) {
 
   const dummy = new Object3D();
   const boost = { camera: 0, mic: 0, tilt: 0 };
-  let focused = null, raf = 0, last = performance.now(), t = 0;
+  let paused = false, focused = null, raf = 0, last = performance.now(), t = 0;
 
   function frame(now) {
     const dt = Math.min((now - last) / 1000, 0.05);
@@ -61,7 +61,7 @@ export function startLobbyBg(canvas) {
     }
     mesh.instanceMatrix.needsUpdate = true;
     renderer.render(scene, camera);
-    if (!still) raf = requestAnimationFrame(frame);
+    if (!still && !paused) raf = requestAnimationFrame(frame);
   }
 
   function resize() {
@@ -76,7 +76,7 @@ export function startLobbyBg(canvas) {
   let still = motion.matches;
   const onVisibility = () => {
     cancelAnimationFrame(raf);
-    if (!document.hidden && !still) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (!document.hidden && !still && !paused) { last = performance.now(); raf = requestAnimationFrame(frame); }
   };
   const onMotion = () => { still = motion.matches; onVisibility(); };
 
@@ -88,6 +88,12 @@ export function startLobbyBg(canvas) {
   frame(performance.now());
 
   return {
+    // Stops drawing while a game runs, so the game gets the frame budget.
+    pause(p) {
+      paused = p;
+      if (p) cancelAnimationFrame(raf);
+      else onVisibility();
+    },
     focus(sensor) {
       focused = sensor;
       if (still) { for (const s of sensors) boost[s] = s === sensor ? 1 : 0; frame(last); }

@@ -1,5 +1,6 @@
 /* ---------- Base (laptop first; phone overrides sit with each block) ---------- */
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; } /* layout rules must never un-hide a hidden view */
 html { color-scheme: dark; scrollbar-color: var(--line) var(--ink); }
 body {
   margin: 0;
