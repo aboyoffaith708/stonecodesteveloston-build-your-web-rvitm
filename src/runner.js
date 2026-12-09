@@ -5,7 +5,9 @@
 //   pass  : pass and play, Player 1 plays, handover screen with the score to beat, Player 2 plays
 // Versus can be a single round or best of 3, then a winner screen with the robot host.
 import * as sensors from "./sensors/manager.js";
-import { loadFaceDetector, findFaces, splitFaces, faceFits, GUIDE, GUIDES2 } from "./sensors/face.js";
+import { loadFaceTracker, track, splitFaces, faceFits, GUIDE, GUIDES2 } from "./sensors/face.js";
+import * as mic from "./sensors/mic.js";
+import * as tilt from "./sensors/tilt.js";
 import * as board from "./scores.js";
 import { roundWinner, matchState } from "./match.js";
 import { taunt } from "./host.js";
@@ -30,6 +32,7 @@ const pad = (n) => String(Math.max(0, Math.floor(n))).padStart(6, "0");
 const int = (n) => Math.max(0, Math.floor(Number(n) || 0));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const playerName = (p) => `Player ${p}`;
+const biggest = (faces) => faces.reduce((a, f) => (!a || f.box.w * f.box.h > a.box.w * a.box.h ? f : a), null);
 const P2_STYLE = ' style="color: var(--cyan)"';
 
 // Top 10 for a game, highest first, marking one row.
@@ -45,7 +48,8 @@ export function createRunner(root, { onExit, onScores }) {
   let run = 0;          // bumps on every play or quit, so stale async steps stop
   let current = null;   // the game object while it runs
   let tick = 0, raf = 0;
-  let detector = null;  // face finder, once loaded
+  let tracker = null;   // face tracker, once loaded
+  const enabledHere = new Set(); // sensors a Play click turned on; switched off again when leaving the game
   const live = (id) => id === run;
   const onKey = (e) => { if (e.key === "Escape") quit(); };
 
@@ -55,11 +59,15 @@ export function createRunner(root, { onExit, onScores }) {
     removeEventListener("keydown", onKey);
     current?.stop();
     current = null;
+    mic.clearSpikes(); // no game keeps listening after it ends
   }
 
+  // Back to the lobby: stop the game and every sensor this game switched on.
   function quit() {
     run++;
     stopCurrent();
+    for (const s of enabledHere) sensors.disable(s);
+    enabledHere.clear();
     onExit();
   }
 
@@ -68,7 +76,11 @@ export function createRunner(root, { onExit, onScores }) {
     const id = ++run;
     stopCurrent();
     const needs = mode === "split" ? ["camera"] : game.sensors;
-    const asks = needs.map((s) => (sensors.getState(s) === "off" ? sensors.enable(s) : null));
+    const asks = needs.map((s) => {
+      if (sensors.getState(s) !== "off") return null;
+      enabledHere.add(s);
+      return sensors.enable(s);
+    });
     const kicker = mode === "split" ? "Head to head" : mode === "pass" ? `Pass and play · ${playerName(1)}` : "";
     const fallback = await intro(id, { game, kicker, hint: mode === "split" ? SPLIT_HINT : game.hint, needs, asks });
     if (!live(id)) return;
@@ -91,9 +103,11 @@ export function createRunner(root, { onExit, onScores }) {
     await Promise.all([wait(INTRO_MS), ...asks]);
     if (!live(id)) return new Set();
     const fallback = new Set(needs.filter((s) => !sensors.isOn(s)));
-    if (fallback.size) {
+    // A sensor this device simply does not have (tilt on a laptop) needs no note when another one is working.
+    const notes = [...fallback].filter((s) => !(sensors.getState(s) === "missing" && needs.some((n) => sensors.isOn(n))));
+    if (notes.length) {
       root.querySelector(".runner__pills").innerHTML = pills(needs);
-      root.querySelector("#runner-status").outerHTML = `<div class="runner__notes">${[...fallback]
+      root.querySelector("#runner-status").outerHTML = `<div class="runner__notes">${notes
         .map((s) => `<p>${(FALLBACK[sensors.getState(s)] ?? FALLBACK.off)(s)}</p>`)
         .join("")}</div>`;
       await wait(NOTE_MS);
@@ -129,13 +143,13 @@ export function createRunner(root, { onExit, onScores }) {
     root.querySelector("#fit-skip").onclick = () => skip(false);
 
     try {
-      detector = await Promise.race([loadFaceDetector(), skipped.then(() => null)]);
+      tracker = await Promise.race([loadFaceTracker(), skipped.then(() => null)]);
     } catch {
       status.textContent = "The face finder could not load, so this round uses the keyboard.";
       await wait(NOTE_MS);
       return false;
     }
-    if (!detector || !live(id)) return false;
+    if (!tracker || !live(id)) return false;
 
     const video = sensors.video;
     let streak = 0;
@@ -153,11 +167,11 @@ export function createRunner(root, { onExit, onScores }) {
         ctx.drawImage(video, W - dx - dw, dy, dw, dh);
         ctx.restore();
 
-        const all = findFaces(detector, video);
-        const faces = players === 2 ? Object.values(splitFaces(all)) : [all[0] ?? null];
+        const all = track(tracker, video);
+        const faces = players === 2 ? Object.values(splitFaces(all)) : [biggest(all)];
         const fits = faces.map((f, i) => faceFits(f, guides[i], players === 2 ? 0.12 : 0.18));
         streak = fits.every(Boolean) ? streak + 1 : 0;
-        const tip = (f, ok, g) => (!f ? "step in" : ok ? "hold still" : f.h > g.h * 0.9 || f.w > g.w ? "step back a little" : "move into the box");
+        const tip = (f, ok, g) => (!f ? "step in" : ok ? "hold still" : f.box.h > g.h * 0.9 || f.box.w > g.w ? "step back a little" : "move into the box");
         status.textContent = players === 2
           ? faces.map((f, i) => `${playerName(i + 1)}: ${tip(f, fits[i], guides[i])}`).join(" · ")
           : !faces[0] ? "Looking for your face" : tip(faces[0], fits[0], guides[0]).replace(/^./, (c) => c.toUpperCase());
@@ -222,7 +236,7 @@ export function createRunner(root, { onExit, onScores }) {
     let cache = { t: -1, faces: [] };
     const facesNow = () => {
       const now = performance.now();
-      if (now - cache.t > 15) cache = { t: now, faces: detector && sensors.isOn("camera") && !fallback.has("camera") ? findFaces(detector, sensors.video) : [] };
+      if (now - cache.t > 15) cache = { t: now, faces: tracker && sensors.isOn("camera") && !fallback.has("camera") ? track(tracker, sensors.video) : [] };
       return cache.faces;
     };
 
@@ -240,8 +254,11 @@ export function createRunner(root, { onExit, onScores }) {
         player,
         fallback,
         sensors,
-        face: () => facesNow()[0] ?? null,
+        face: () => biggest(facesNow()),
         faces: () => splitFaces(facesNow()),
+        video: sensors.video,
+        mic: { level: () => (sensors.isOn("mic") ? mic.level() : 0), onSpike: mic.onSpike, threshold: mic.threshold, active: () => sensors.isOn("mic") },
+        tilt: { x: () => (tilt.isRunning() ? tilt.x() : 0), y: () => (tilt.isRunning() ? tilt.y() : 0), active: () => tilt.isRunning() && tilt.hasReading() },
         setScore: (n) => {
           if (typeof n === "object") { s1.textContent = pad(n.p1); s2.textContent = pad(n.p2); }
           else s1.textContent = pad(n);

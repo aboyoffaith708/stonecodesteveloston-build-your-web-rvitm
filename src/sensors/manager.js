@@ -1,15 +1,13 @@
-// Sensor manager: camera, mic, tilt.
+// Sensor manager: camera, mic, tilt. Owns on/off state and permission; mic.js and tilt.js do the reading.
 // Privacy: readings are used for the current frame and thrown away. Nothing here stores, logs or sends them.
 // States: "off" (available, not running), "on", "denied" (user or browser blocked it), "missing" (no such sensor).
+import * as mic from "./mic.js";
+import * as tiltSensor from "./tilt.js";
 
 export const SENSORS = ["camera", "mic", "tilt"];
 const state = { camera: "off", mic: "off", tilt: "off" };
 const listeners = new Set();
-
 let camStream = null;
-let micStream = null, audioCtx = null, analyser = null, micBuf = null;
-let tiltReading = null, tiltHandler = null;
-let micGain = 1;
 
 export const video = Object.assign(document.createElement("video"), { muted: true, playsInline: true, autoplay: true });
 
@@ -43,15 +41,15 @@ export async function detect() {
   set("tilt", (await hasTilt()) ? "off" : "missing");
 }
 
-// Listen briefly for a real reading. With none, a touch device that gates tilt behind a permission
-// (iPhone, and some Chrome builds) still counts as having it; a laptop does not.
+// Tilt is for phones only. A touch device that gates it behind a permission (iPhone) counts as having it;
+// otherwise listen briefly for a real reading.
 function hasTilt() {
-  if (!("DeviceOrientationEvent" in window)) return Promise.resolve(false);
-  const gated = typeof DeviceOrientationEvent.requestPermission === "function" && navigator.maxTouchPoints > 0;
+  if (!("DeviceOrientationEvent" in window) || !(navigator.maxTouchPoints > 0)) return Promise.resolve(false);
+  if (typeof DeviceOrientationEvent.requestPermission === "function") return Promise.resolve(true);
   return new Promise((resolve) => {
     const done = (ok) => { removeEventListener("deviceorientation", probe); clearTimeout(timer); resolve(ok); };
     const probe = (e) => { if (e.beta != null) done(true); };
-    const timer = setTimeout(() => done(gated), 600); // ponytail: laptops fire nothing or nulls; 600ms is the knob
+    const timer = setTimeout(() => done(false), 600); // ponytail: 600ms is the knob if slow phones report late
     addEventListener("deviceorientation", probe);
   });
 }
@@ -61,22 +59,14 @@ export async function enable(name) {
   if (state[name] === "on" || state[name] === "missing") return state[name];
   try {
     if (name === "camera") {
-      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 360 } } });
+      // Low resolution: plenty for face tracking, cheap to process.
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 320 }, height: { ideal: 240 } } });
       video.srcObject = camStream;
       await video.play().catch(() => {});
     } else if (name === "mic") {
-      micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false } });
-      audioCtx = new AudioContext();
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 1024;
-      micBuf = new Float32Array(analyser.fftSize);
-      audioCtx.createMediaStreamSource(micStream).connect(analyser);
+      await mic.start();
     } else if (name === "tilt") {
-      if (typeof DeviceOrientationEvent.requestPermission === "function") {
-        if ((await DeviceOrientationEvent.requestPermission()) !== "granted") throw Object.assign(new Error("denied"), { name: "NotAllowedError" });
-      }
-      tiltHandler = (e) => { if (e.beta != null) tiltReading = { beta: e.beta, gamma: e.gamma }; };
-      addEventListener("deviceorientation", tiltHandler);
+      await tiltSensor.start();
     }
     set(name, "on");
   } catch (err) {
@@ -85,40 +75,26 @@ export async function enable(name) {
   return state[name];
 }
 
-// Turning a sensor off stops its tracks, so the browser's camera or mic light goes out.
+// Turning a sensor off stops its tracks and listeners, so the browser's camera or mic light goes out.
 export function disable(name) {
   if (name === "camera" && camStream) {
     camStream.getTracks().forEach((t) => t.stop());
     camStream = null;
     video.srcObject = null;
-  } else if (name === "mic" && micStream) {
-    micStream.getTracks().forEach((t) => t.stop());
-    audioCtx?.close();
-    micStream = audioCtx = analyser = micBuf = null;
-  } else if (name === "tilt" && tiltHandler) {
-    removeEventListener("deviceorientation", tiltHandler);
-    tiltHandler = tiltReading = null;
+  } else if (name === "mic") {
+    mic.stop();
+  } else if (name === "tilt") {
+    tiltSensor.stop();
   }
   if (state[name] === "on") set(name, "off");
 }
 
 export const toggle = (name) => (state[name] === "on" ? disable(name) : enable(name));
 
-// Mic loudness right now, 0 to 1, after the sensitivity slider. Null when the mic is off.
-export function micLevel() {
-  if (!analyser) return null;
-  analyser.getFloatTimeDomainData(micBuf);
-  let sum = 0;
-  for (const v of micBuf) sum += v * v;
-  return Math.min(1, Math.sqrt(sum / micBuf.length) * 4 * micGain);
-}
+// True only while the stream or listener is actually live: used by the final checks.
+export const isLive = (name) =>
+  name === "camera" ? !!camStream?.getTracks().some((t) => t.readyState === "live") : name === "mic" ? mic.isRunning() : tiltSensor.isRunning();
 
-// Slider value 0 to 100 maps to a gain of 0.25x to 4x; 50 is 1x.
-export function setMicSensitivity(v) { micGain = 2 ** ((v - 50) / 25); }
-
-// Tilt right now: x is left/right, y is forward/back, each -1 to 1. Null when tilt is off or has not reported yet.
-export function tilt() {
-  if (!tiltReading) return null;
-  const c = (v) => Math.max(-1, Math.min(1, v / 35));
-  return { x: c(tiltReading.gamma), y: c(tiltReading.beta - 30) }; // ponytail: 30 degrees is a comfortable "flat" hold; tune if games feel off
-}
+export const micLevel = () => (mic.isRunning() ? mic.level() : null);
+export const setMicSensitivity = (v) => mic.setSensitivity(v);
+export const tilt = () => (tiltSensor.isRunning() ? { x: tiltSensor.x(), y: tiltSensor.y() } : null);

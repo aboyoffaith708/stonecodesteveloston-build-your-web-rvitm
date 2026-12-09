@@ -6,7 +6,7 @@ import * as board from "../src/scores.js";
 import { roundWinner, matchState } from "../src/match.js";
 import { taunt } from "../src/host.js";
 import { nextLetter } from "../src/letters.js";
-import { faceFits, GUIDE, splitFaces } from "../src/sensors/face.js";
+import { faceFits, GUIDE, splitFaces, describe } from "../src/sensors/face.js";
 
 // Every game file passes the contract.
 for (const f of readdirSync(new URL("../src/games/", import.meta.url)).filter((f) => f.endsWith(".js"))) {
@@ -54,15 +54,27 @@ assert.equal(nextLetter("A", 1), "B");
 assert.equal(nextLetter("Z", 1), "A");
 assert.equal(nextLetter("A", -1), "Z");
 
-// Face check: inside the guide passes, too close or too far fails; two faces split by side.
-assert.equal(faceFits({ x: 0.4, y: 0.25, w: 0.2, h: 0.4 }), true);
-assert.equal(faceFits({ x: 0.3, y: 0.05, w: 0.4, h: 0.9 }), false, "too close");
-assert.equal(faceFits({ x: 0.48, y: 0.4, w: 0.05, h: 0.1 }), false, "too far");
+// Face check: inside the guide passes, too close or too far fails; two faces split left to right.
+const face = (x, y, w, h) => ({ x: x + w / 2, y: y + h / 2, roll: 0, jaw: 0, box: { x, y, w, h } });
+assert.equal(faceFits(face(0.4, 0.25, 0.2, 0.4)), true);
+assert.equal(faceFits(face(0.3, 0.05, 0.4, 0.9)), false, "too close");
+assert.equal(faceFits(face(0.48, 0.4, 0.05, 0.1)), false, "too far");
 assert.equal(faceFits(null), false);
 assert.ok(GUIDE.w > 0);
-const sides = splitFaces([{ x: 0.6, y: 0.2, w: 0.2, h: 0.3 }, { x: 0.1, y: 0.2, w: 0.2, h: 0.3 }]);
-assert.equal(sides.p1.x, 0.1, "left face is player 1");
-assert.equal(sides.p2.x, 0.6, "right face is player 2");
+const a = face(0.1, 0.2, 0.2, 0.3), b = face(0.6, 0.2, 0.2, 0.3);
+assert.equal(splitFaces([a, b]).p1, a, "left face is player 1");
+assert.equal(splitFaces([a, b]).p2, b);
+assert.equal(splitFaces([b]).p2, b, "a lone face on the right is player 2");
 assert.equal(splitFaces([]).p1, null);
+
+// Landmarks to numbers: mirrored x, level eyes give zero roll, tilted eyes give roll, jawOpen read from blendshapes.
+const pts = Array.from({ length: 478 }, () => ({ x: 0.5, y: 0.5 }));
+pts[1] = { x: 0.3, y: 0.4 }; pts[33] = { x: 0.2, y: 0.35 }; pts[263] = { x: 0.4, y: 0.35 };
+const d = describe(pts, { categories: [{ categoryName: "jawOpen", score: 0.7 }] });
+assert.ok(Math.abs(d.x - 0.7) < 1e-9, "x is mirrored");
+assert.equal(d.roll, 0);
+assert.equal(d.jaw, 0.7);
+pts[263] = { x: 0.4, y: 0.55 };
+assert.ok(describe(pts, null).roll !== 0, "tilted eyes give roll");
 
 console.log("All checks passed.");

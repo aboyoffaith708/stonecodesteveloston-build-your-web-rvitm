@@ -63,7 +63,7 @@ export default {
       lanes.forEach((l, i) => {
         const face = faces && (i ? faces.p2 : faces.p1);
         if (face) {
-          const centre = face.x + face.w / 2; // 0..1 across the mirrored camera
+          const centre = face.x; // head position, 0..1 across the mirrored camera
           const local = versus ? (i ? (centre - 0.5) * 2 : centre * 2) : centre;
           l.target = l.x0 + Math.max(0, Math.min(1, local)) * l.w;
         }
