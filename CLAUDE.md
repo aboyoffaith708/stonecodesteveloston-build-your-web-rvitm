@@ -42,4 +42,4 @@ Look: an arcade poster at night (references: illustrated cabinet poster, pixel c
 ## Commands
 
 - `npm run dev` local server, `npm run build` production build into `dist/` (both copy the MediaPipe runtime into `public/mediapipe/` first; it is gitignored), `npm test` runs `test/check.mjs`.
-- Deploys on Vercel (`vercel.json`), static output.
+- Live at https://sensor-rush.netlify.app. Redeploy: `npm run build && netlify deploy --prod --dir dist --site 1b2877bd-1628-48f2-9542-c7f4947f92dc`. `vercel.json` is kept in case the team uses Vercel.

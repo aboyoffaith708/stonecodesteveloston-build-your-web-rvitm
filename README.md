@@ -4,7 +4,7 @@ Building a web app by Tanya, Sumeru and Moksh.
 
 A browser arcade of five games you play with your face, your voice and a tilt of the phone. The keyboard works in every game. Nothing is stored and nothing leaves your device.
 
-**Live:** _URL to be added after deploy_
+**Live:** https://sensor-rush.netlify.app
 
 ## Problem statement (PS1)
 
@@ -51,7 +51,7 @@ The browser asks for each sensor only after you press a button. The sensor bar a
 - [MediaPipe Tasks Vision](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) Face Landmarker with blendshapes for head and mouth tracking, run locally
 - Web Audio API (AnalyserNode) for mic loudness; DeviceOrientationEvent for phone tilt
 - 2D canvas for the games; [Three.js](https://threejs.org) for the lobby background only
-- Hosted on Vercel
+- Hosted on Netlify (`netlify.toml`)
 
 ## Run it
 
