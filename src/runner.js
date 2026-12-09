@@ -14,8 +14,7 @@ import { taunt } from "./host.js";
 import { askInitials } from "./initials.js";
 import { icon } from "./ui.js";
 
-const INTRO_MS = 2000;
-const NOTE_MS = 2500; // extra reading time when a sensor falls back
+const NOTE_MS = 2500; // reading time for the face-finder-failed message
 const FIT_FRAMES = 12; // about 0.2s with every face held inside its box
 const W = 1280, H = 720; // 16:9 game canvas
 const ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th"];
@@ -91,6 +90,7 @@ export function createRunner(root, { onExit, onScores }) {
   /* ---------- Screens ---------- */
 
   // Name and hint for 2 seconds; explains any sensor that will fall back. Resolves with the fallback set.
+  // Game name, how to play and any sensor notes. Stays up until the player presses Start (or Enter / Space).
   async function intro(id, { game, kicker, hint, needs, asks = [] }) {
     root.innerHTML = `
       <div class="led runner__card" aria-live="polite">
@@ -98,20 +98,26 @@ export function createRunner(root, { onExit, onScores }) {
         <h2><span class="chrome">${esc(game.name)}</span></h2>
         <p class="runner__hint">${esc(hint)}</p>
         <div class="cabinet__pills runner__pills">${pills(needs)}</div>
-        <p class="label" id="runner-status">Get ready</p>
+        <p class="label" id="runner-status">${asks.some(Boolean) ? "Waiting for sensor permission" : ""}</p>
+        <div class="modal__actions runner__actions">
+          <button class="btn btn--primary" id="start" disabled>Start</button>
+          <button class="btn btn--ghost" id="lobby">Lobby</button>
+        </div>
       </div>`;
-    await Promise.all([wait(INTRO_MS), ...asks]);
+    root.querySelector("#lobby").onclick = quit;
+    await Promise.all(asks);
     if (!live(id)) return new Set();
     const fallback = new Set(needs.filter((s) => !sensors.isOn(s)));
     // A sensor this device simply does not have (tilt on a laptop) needs no note when another one is working.
     const notes = [...fallback].filter((s) => !(sensors.getState(s) === "missing" && needs.some((n) => sensors.isOn(n))));
-    if (notes.length) {
-      root.querySelector(".runner__pills").innerHTML = pills(needs);
-      root.querySelector("#runner-status").outerHTML = `<div class="runner__notes">${notes
-        .map((s) => `<p>${(FALLBACK[sensors.getState(s)] ?? FALLBACK.off)(s)}</p>`)
-        .join("")}</div>`;
-      await wait(NOTE_MS);
-    }
+    root.querySelector(".runner__pills").innerHTML = pills(needs);
+    root.querySelector("#runner-status").outerHTML = notes.length
+      ? `<div class="runner__notes">${notes.map((s) => `<p>${(FALLBACK[sensors.getState(s)] ?? FALLBACK.off)(s)}</p>`).join("")}</div>`
+      : "";
+    const start = root.querySelector("#start");
+    start.disabled = false;
+    start.focus();
+    await new Promise((r) => (start.onclick = r));
     return fallback;
   }
 
