@@ -18,12 +18,15 @@
 .sensor-bar__item { display: flex; align-items: center; gap: var(--s-2); }
 .sensor-bar .btn { min-height: var(--s-10); padding: 0 var(--s-3); font-size: var(--fs-12); }
 .sensor-bar__mic { margin-left: auto; width: 240px; gap: 0; }
+.sensor-bar button.pill { cursor: pointer; }
+.sensor-bar button.pill:disabled { cursor: not-allowed; }
 @media (max-width: 767px) {
-  .sensor-bar__inner { padding: var(--s-3) var(--s-4); gap: var(--s-3); }
-  .sensor-bar__title { display: none; }
-  .sensor-bar__items { width: 100%; justify-content: space-between; gap: var(--s-2); }
-  .sensor-bar__item { flex-direction: column; align-items: stretch; flex: 1; }
-  .sensor-bar__mic { margin-left: 0; width: 100%; }
+  /* Phones: the status light is the toggle, two short rows */
+  .sensor-bar__inner { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2) var(--s-3); padding: var(--s-2) var(--s-4); }
+  .sensor-bar__title, .sensor-bar__btn { display: none; }
+  .sensor-bar__items, .sensor-bar__item { display: contents; }
+  .sensor-bar .pill { justify-content: center; min-height: var(--s-10); }
+  .sensor-bar__mic { margin: 0; width: auto; }
 }
 
 /* Lobby additions */
@@ -58,7 +61,7 @@
 .runner {
   display: grid; align-content: center;
   min-height: calc(100vh - 80px);
-  width: min(100% - var(--s-12), 1280px, (100vh - 240px) * 16 / 9);
+  width: min(100% - var(--s-12), 1280px, (100vh - 360px) * 16 / 9);
   margin: 0 auto;
   padding: var(--s-8) 0;
 }

@@ -22,10 +22,11 @@ function renderSensorBar() {
     const word = { on: "ON", off: "OFF", denied: "DENIED", missing: "OFF" }[st];
     const btn = { on: "Turn off", off: "Turn on", denied: "Blocked", missing: "Not found" }[st];
     const title = st === "denied" ? ` title="Allow the ${s} in your browser's site settings, then reload"` : st === "missing" ? ` title="This device has no ${s}"` : "";
+    const off = st === "denied" || st === "missing" ? "disabled" : "";
     return `<div class="sensor-bar__item">
-      <span class="pill" data-sensor="${s}" data-state="${PILL_STATE[st]}">${LABEL[s]} ${word}</span>
-      <button class="btn btn--ghost" data-toggle="${s}" ${st === "denied" || st === "missing" ? "disabled" : ""}${title}
-        aria-label="${btn} ${LABEL[s].toLowerCase()}">${btn}</button>
+      <button class="pill" data-toggle="${s}" data-sensor="${s}" data-state="${PILL_STATE[st]}" ${off}${title}
+        aria-label="${LABEL[s]} ${word}. ${btn}">${LABEL[s]} ${word}</button>
+      <button class="btn btn--ghost sensor-bar__btn" data-toggle="${s}" ${off}${title} tabindex="-1" aria-hidden="true">${btn}</button>
     </div>`;
   }).join("");
 }

@@ -8,7 +8,10 @@ A browser arcade of 5 sensor-controlled games. Vite + vanilla JS. Static site, n
 - **Laptop first.** Design for a 1280px+ landscape screen with webcam and mic as the primary inputs. Still usable on a 400px phone, where tilt and touch take over. Keyboard works everywhere.
 - **Game contract.** Every game is one file in `src/games/` exporting
   `{ id, name, sensors: ["camera"|"mic"|"tilt"], hint, start(canvas, ctx, onDone), stop() }`.
-  `onDone(score)` ends the game. `stop()` must stop every media track and remove every listener it added.
+  `onDone(score)` ends the game. `stop()` must cancel its loop and remove every listener it added; the runner calls it on quit and after `onDone`.
+  The runner also passes a 4th argument, `api = { fallback, sensors, setScore }`: `fallback` is a Set of the game's sensors that are not available this round (play with the keyboard for those), `sensors` is `src/sensors/manager.js` (`isOn`, `video`, `micLevel()`, `tilt()`), and `setScore(n)` updates the HUD.
+- **Registry.** `src/registry.js` loads every valid file in `src/games/` (checked by `src/contract.js`). The five lobby cabinets are the `LINEUP` there (Pew Pew, Chomp, Jump Run, Duck, Tilt); a game file whose `id` matches a slot fills it. Other games, like the `coin-drop` keyboard test game, show on the Test bench.
+- **Sensors.** Only `src/sensors/manager.js` touches getUserMedia and device orientation. Permission is only requested from a click (sensor bar, camera preview, or Play). Camera games get a face check first (`src/sensors/face.js`, MediaPipe running in the browser from files this site serves). A missing or denied sensor never blocks a game: the runner explains it and starts in fallback mode.
 - **Rendering.** Games draw on a 2D canvas. Three.js is used only for the lobby background (`src/lobby-bg.js`).
 - **Commits.** Small commits with messages that say what changed.
 
@@ -30,5 +33,5 @@ Look: an arcade poster at night (references: illustrated cabinet poster, pixel c
 
 ## Commands
 
-- `npm run dev` local server, `npm run build` production build into `dist/`.
+- `npm run dev` local server, `npm run build` production build into `dist/` (both copy the MediaPipe runtime into `public/mediapipe/` first; it is gitignored), `npm test` runs `test/check.mjs`.
 - Deploys on Vercel (`vercel.json`), static output.
