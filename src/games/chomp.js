@@ -3,7 +3,7 @@
 // Point your index finger up, down, left or right to pick the direction (shown on your player).
 // No hand in view: aim with your head instead. Fallback: arrow keys to aim, space to chomp. On a phone: tilt to aim, tap to chomp.
 // 60 seconds. 10 per pickup, a bonus for clearing the maze. Getting caught ends the game.
-import { tokens, bag, loop, keys, text, quick } from "../kit.js";
+import { tokens, bag, loop, keys, text, quick, drawCamera } from "../kit.js";
 
 // Original layout. # wall, . pickup, P start, A and B chaser starts.
 export const MAZE = [
@@ -20,7 +20,7 @@ export const MAZE = [
   "###########",
 ];
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-const OPEN = 0.42, CLOSED = 0.22, AIM = 0.035, CALIBRATE = 1.5;
+const OPEN = 0.32, CLOSED = 0.15, AIM = 0.035, CALIBRATE = 1.5; // ponytail: OPEN / CLOSED are the mouth knobs
 let b = null, stopLoop = null;
 
 // Next step from (x, y) toward target along open cells, by breadth-first search.
@@ -69,6 +69,7 @@ export default {
     }));
     const total = dots.size;
 
+    let chomped = 0;
     let dir = "up", aimBy = "keys", score = 0, armed = false, jawShown = 0, chaseIn = 1.2, over = false, endIn = 0, endText = "";
     const calib = { xs: [], ys: [], x: null, y: null };
 
@@ -80,6 +81,7 @@ export default {
 
     stopLoop = loop((dt, t) => {
       const f = api.face?.();
+      const hand = api.hand?.();
       const calibrating = t < CALIBRATE && f;
       if (calibrating) { calib.xs.push(f.x); calib.ys.push(f.y); }
       else if (calib.x == null && calib.xs.length) {
@@ -89,7 +91,6 @@ export default {
 
       if (!over && !calibrating) {
         // Aim: pointing finger, then head offset from centre, then phone tilt, then arrow keys
-        const hand = api.hand?.();
         if (hand?.dir) { dir = hand.dir; aimBy = "finger"; }
         else if (hand) aimBy = "finger"; // hand in view but finger curled: keep the last direction
         else if (f && calib.x != null) {
@@ -106,8 +107,9 @@ export default {
         // Chomp: mouth open past OPEN, then closed below CLOSED, is one step. Space or tap also chomp.
         jawShown = f ? f.jaw : Math.max(0, jawShown - dt * 4);
         if (f && f.jaw > OPEN) armed = true;
-        if (f && armed && f.jaw < CLOSED) { armed = false; chomp(); }
-        if (k.pressed(" ") || tapped) { jawShown = 1; chomp(); }
+        if (f && armed && f.jaw < CLOSED) { armed = false; chomped = 0.25; chomp(); }
+        if (k.pressed(" ") || tapped) { jawShown = 1; chomped = 0.25; chomp(); }
+        chomped = Math.max(0, chomped - dt);
         tapped = false;
 
         // Chasers step on a timer that shortens over time. The second aims two cells ahead of you.
@@ -162,17 +164,51 @@ export default {
       ctx.lineTo(cx + ax * 26 + ay * 10, cy + ay * 26 - ax * 10);
       ctx.closePath(); ctx.fill();
 
-      // Side panel: time, dots left, chomp meter
-      text(ctx, String(Math.max(0, Math.ceil(LENGTH - t))), 60, 80, { size: 48, color: C.text });
-      text(ctx, `${total - dots.size}/${total}`, 60, 130, { size: 24, color: C.yellow });
-      text(ctx, "CHOMP", W - 220, 80, { size: 22, color: f ? C.pink : C.muted });
+      // Left panel: time, dots, and the live camera with what the trackers see
+      text(ctx, String(Math.max(0, Math.ceil(LENGTH - t))), 36, 80, { size: 48, color: C.text });
+      text(ctx, `${total - dots.size}/${total}`, 36, 130, { size: 24, color: C.yellow });
+      const vx = 30, vy = 160, vw = 270, vh = 202;
+      ctx.fillStyle = C.ink; ctx.fillRect(vx, vy, vw, vh);
+      if (api.video && drawCamera(ctx, api.video, vx, vy, vw, vh)) {
+        if (f) { // face box and nose
+          ctx.strokeStyle = C.pink; ctx.lineWidth = 3;
+          ctx.strokeRect(vx + f.box.x * vw, vy + f.box.y * vh, f.box.w * vw, f.box.h * vh);
+        }
+        if (hand) { // index finger, base to tip
+          ctx.strokeStyle = hand.dir ? C.cyan : C.muted; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(vx + hand.base.x * vw, vy + hand.base.y * vh); ctx.lineTo(vx + hand.x * vw, vy + hand.y * vh); ctx.stroke();
+          ctx.fillStyle = hand.dir ? C.cyan : C.muted;
+          ctx.beginPath(); ctx.arc(vx + hand.x * vw, vy + hand.y * vh, 8, 0, Math.PI * 2); ctx.fill();
+        }
+      } else text(ctx, "Camera off", vx + vw / 2, vy + vh / 2, { size: 20, color: C.muted, align: "center" });
+      ctx.strokeStyle = C.line; ctx.lineWidth = 3; ctx.strokeRect(vx, vy, vw, vh);
+      const tracking = !api.fallback?.has("camera");
+      if (!tracking) {
+        text(ctx, "Tracking is off this round:", vx, vy + vh + 34, { size: 15, color: C.red, font: "body" });
+        text(ctx, "the step-back check was skipped.", vx, vy + vh + 56, { size: 15, color: C.red, font: "body" });
+      }
+      const line = (label, value, y, colour) => {
+        if (!tracking) return;
+        text(ctx, label, vx, y, { size: 16, color: C.muted });
+        text(ctx, value, vx + 78, y, { size: 18, color: colour, font: "body" });
+      };
+      line("HAND", !hand ? "not seen" : hand.dir ? `pointing ${hand.dir}` : "finger curled", vy + vh + 34, hand?.dir ? C.cyan : C.muted);
+      line("FACE", f ? "seen" : "not seen", vy + vh + 62, f ? C.pink : C.red);
+      line("MOUTH", f ? `${Math.round(f.jaw * 100)}% open${armed ? ", now close" : ""}` : "-", vy + vh + 90, armed ? C.yellow : C.text);
+      if (tracking && hand && !f) text(ctx, "Hand is hiding your face. Point beside it.", vx, vy + vh + 124, { size: 15, color: C.red, font: "body" });
+
+      // Right panel: chomp meter with the open and close lines
+      text(ctx, "CHOMP", W - 220, 80, { size: 22, color: chomped > 0 ? C.yellow : f ? C.pink : C.muted });
       ctx.fillStyle = C.ink; ctx.fillRect(W - 220, 96, 160, 18);
       ctx.fillStyle = C.pink; ctx.fillRect(W - 220, 96, 160 * Math.min(1, jawShown), 18);
       ctx.fillStyle = C.yellow; ctx.fillRect(W - 220 + 160 * OPEN, 90, 3, 30);
-      if (!f) text(ctx, "Space or tap", W - 220, 150, { size: 18, color: C.muted, font: "body" });
-      text(ctx, "AIM", W - 220, 210, { size: 22, color: C.muted });
-      text(ctx, { finger: "Finger", head: "Head", tilt: "Tilt", keys: "Arrow keys" }[aimBy], W - 220, 244, { size: 22, color: aimBy === "finger" ? C.cyan : C.text, font: "body" });
-      if (api.video?.videoWidth && aimBy !== "finger" && f) text(ctx, "Point a finger to aim", W - 220, 274, { size: 16, color: C.muted, font: "body" });
+      ctx.fillStyle = C.cyan; ctx.fillRect(W - 220 + 160 * CLOSED, 90, 3, 30);
+      text(ctx, "Open past yellow,", W - 220, 136, { size: 14, color: C.muted, font: "body" });
+      text(ctx, "then close past blue", W - 220, 154, { size: 14, color: C.muted, font: "body" });
+      if (!f) text(ctx, "Space or tap", W - 220, 180, { size: 18, color: C.muted, font: "body" });
+      text(ctx, "AIM", W - 220, 232, { size: 22, color: C.muted });
+      text(ctx, { finger: "Finger", head: "Head", tilt: "Tilt", keys: "Arrow keys" }[aimBy], W - 220, 266, { size: 22, color: aimBy === "finger" ? C.cyan : C.text, font: "body" });
+      if (api.video?.videoWidth && aimBy !== "finger" && f) text(ctx, "Point a finger to aim", W - 220, 296, { size: 16, color: C.muted, font: "body" });
       if (calibrating) text(ctx, "Look straight ahead", W / 2, oy - 14, { size: 28, color: C.text, align: "center" });
       if (over) text(ctx, endText, W / 2, H / 2, { size: 64, color: endText === "Caught!" ? C.red : C.green, align: "center" });
     });

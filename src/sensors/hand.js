@@ -32,6 +32,7 @@ export function pointing(points) {
     dir: Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up",
     x: 1 - tip.x,
     y: tip.y,
+    base: { x: 1 - base.x, y: base.y },
   };
 }
 
@@ -43,5 +44,5 @@ export function trackHand(tracker, video) {
   lastTs = ts;
   const pts = tracker.detectForVideo(video, ts).landmarks[0];
   if (!pts) return null;
-  return pointing(pts) ?? { dir: null, x: 1 - pts[INDEX_TIP].x, y: pts[INDEX_TIP].y };
+  return pointing(pts) ?? { dir: null, x: 1 - pts[INDEX_TIP].x, y: pts[INDEX_TIP].y, base: { x: 1 - pts[INDEX_BASE].x, y: pts[INDEX_BASE].y } };
 }
