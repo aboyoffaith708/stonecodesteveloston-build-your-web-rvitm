@@ -35,6 +35,15 @@
         ],
         "createdAt": "2026-12-09T06:59:36.859Z",
         "reason": "chrome and neon lettering copy the user's reference images (Broncho cabinet poster chrome title, FIGHT! pink-cyan lettering) supplied 2026-12-09"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "styleguide.html"
+        ],
+        "createdAt": "2026-12-09T07:02:35.771Z",
+        "reason": "false positive: styleguide loads its CSS through a module script, so the static scan sees default #000 text; rendered body text is --text #FFF4FB on --ink (checked in screenshots)"
       }
     ]
   }

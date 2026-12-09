@@ -31,7 +31,7 @@ Privacy-first fun. Nothing is stored: no localStorage, sessionStorage, IndexedDB
 
 ## Brand Commitments
 
-Pinned by the brief: ink/panel/line/text/muted palette with lime primary, pink = camera, cyan = mic, amber = tilt, red = danger. Silkscreen for display and scores, Space Grotesk for body, both from Google Fonts. Type scale 12/14/16/20/28/40/64. 4px grid, radius 4 and 12, hard 4px 4px 0 offset shadow in the accent colour, no blur. CRT scanlines on the game canvas only.
+Visual direction set by the user on 2026-12-09 from three references: an illustrated arcade cabinet poster (chrome lettering, sunset glass, starbursts, joystick deck), a pixel character-select screen (1P vs 2P, pink and cyan lettering), and an LED Space Invaders high-score board (rainbow rank rows). This replaces the first brief's lime-on-ink palette. Kept from the first brief: Silkscreen and Space Grotesk, the 12/14/16/20/28/40/64 scale, 4px grid, radius 4 and 12, hard offset shadows, sense colour roles (pink camera, cyan mic, tilt in a warm colour), CRT scanlines on the canvas only.
 
 ## Evidence on Hand
 

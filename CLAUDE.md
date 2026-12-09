@@ -14,12 +14,17 @@ A browser arcade of 5 sensor-controlled games. Vite + vanilla JS. Static site, n
 
 ## Design system
 
-- Tokens in `src/styles/tokens.css`, components in `src/styles/components.css`. Use tokens; no raw hex or off-grid pixel values elsewhere.
-- Sensor colours: pink = camera, cyan = mic, amber = tilt. Lime is the primary action. Red is danger only.
-- Set `--accent` on a component, or use `.accent-camera` / `.accent-mic` / `.accent-tilt` / `.accent-danger`, to colour its border and shadow. Write shadows as `box-shadow: var(--shadow-offset) var(--accent)` (see the note in tokens.css).
-- Shadows are hard 4px offsets, no blur. Radius is 4 or 12, nothing else.
-- Lime focus ring always visible on keyboard focus. Text contrast at WCAG AA. Respect `prefers-reduced-motion` (the 3D lobby renders one still frame).
-- CRT scanlines go on the game canvas only: wrap the canvas in `.screen`.
+Look: an arcade poster at night (references: illustrated cabinet poster, pixel character-select screen, LED high-score board). `/styleguide` is the source of truth for how it looks.
+
+- Tokens in `src/styles/tokens.css`, components in `src/styles/components.css`, lobby layout in `src/styles/lobby.css`. Use tokens; no raw hex outside tokens.css except pure `#000` for outlines and shadows.
+- Colours: night purple `--ink` room, `--panel` / `--deep` surfaces, `--yellow` is the primary action. Sense colours everywhere: `--pink` camera, `--cyan` mic, `--orange` tilt. `--red` danger only. `--green`, `--blue`, `--violet` only in score rows and lettering edges.
+- Type: Bungee (`--font-marquee`) for titles and marquees, Silkscreen (`--font-display`) for scores, HUD, buttons, labels, Space Grotesk (`--font-body`) for reading.
+- Lettering: `.chrome`, `.neon`, `.extrude` on titles only, one per screen, never body text.
+- Set the accent with `.accent-camera` / `.accent-mic` / `.accent-tilt` / `.accent-danger` or inline `--accent`. Do not set a default `--accent` inside a component rule: it overrides the accent classes.
+- Black 2px outlines and hard black offset shadows (`var(--shadow-offset) #000`), no blur. Radius 4 or 12; full circles only for arcade parts (knobs, joystick ball, slider thumb, status dots).
+- Arcade parts and icons come from `src/ui.js` (`icon`, `stick`, `burst`). No emoji or Unicode glyphs as icons.
+- Yellow focus ring always visible. Text at WCAG AA. Respect `prefers-reduced-motion` (3D lobby renders one still frame, starbursts stop).
+- CRT scanlines only on the game canvas: wrap it in `.screen`. LED dots (`.led`) sit behind text, never over it.
 - `/styleguide` shows every token and component. Update it when you add or change one.
 - Product facts live in `PRODUCT.md`; the lobby's design direction lives in `.impeccable/surfaces/index-html.md`.
 
