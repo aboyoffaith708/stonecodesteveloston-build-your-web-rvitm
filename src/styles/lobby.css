@@ -10,6 +10,43 @@ body:has(.lobby) { background: radial-gradient(ellipse 120% 70% at 50% 62%, #5B1
 .lobby__title { position: relative; display: grid; gap: var(--s-5); }
 .lobby__title h1 { font-size: var(--fs-64); line-height: 0.95; }
 .lobby__rush { font-size: var(--fs-64); margin-left: var(--s-16); }
+
+/* Logo: SENSOR over RUSH!, tucked with a slight overlap, dark outline, 8-step extrusion, shine sweep every 4s.
+   Scoped to the lobby h1 so .chrome / .neon elsewhere (Game over, styleguide) are unchanged. */
+.lobby__title h1 { display: grid; justify-items: start; line-height: 0.9; }
+.lobby__title h1 br { display: none; }
+.lobby__title h1 .chrome, .lobby__title h1 .neon {
+  position: relative;
+  -webkit-text-stroke: 1.5px var(--ink);
+  filter:
+    drop-shadow(1px 1px 0 var(--blue)) drop-shadow(1px 1px 0 var(--blue)) drop-shadow(1px 1px 0 var(--blue))
+    drop-shadow(1px 1px 0 var(--violet)) drop-shadow(1px 1px 0 var(--violet)) drop-shadow(1px 1px 0 var(--violet))
+    drop-shadow(1px 1px 0 #000) drop-shadow(1px 1px 0 #000);
+  background-repeat: no-repeat;
+  background-size: 250% 100%, 100% 100%;
+  background-position: 0% 0, 0 0; /* shine parked off the letters */
+  animation: logo-shine 4s ease-in-out infinite;
+}
+.lobby__title h1 .chrome {
+  z-index: 1; /* SENSOR sits on top; RUSH! tucks under it */
+  background-image: linear-gradient(110deg, transparent 42%, color-mix(in srgb, var(--text) 85%, transparent) 50%, transparent 58%), var(--chrome);
+}
+.lobby__title h1 .neon {
+  z-index: 0;
+  margin-top: -0.22em;
+  background-image:
+    linear-gradient(110deg, transparent 42%, color-mix(in srgb, var(--text) 85%, transparent) 50%, transparent 58%),
+    linear-gradient(180deg, var(--cyan) 0%, var(--cyan) 46%, var(--pink) 54%, var(--pink) 100%);
+  animation-delay: 0.25s; /* the sweep carries on from SENSOR into RUSH! */
+}
+@keyframes logo-shine {
+  0% { background-position: 100% 0, 0 0; }   /* band just off the left edge */
+  30% { background-position: 0% 0, 0 0; }    /* swept across to off the right edge */
+  100% { background-position: 0% 0, 0 0; }   /* rest until the next loop */
+}
+@media (prefers-reduced-motion: reduce) {
+  .lobby__title h1 .chrome, .lobby__title h1 .neon { animation: none; background-position: 0% 0, 0 0; }
+}
 .lobby__tagline { max-width: 46ch; font-size: var(--fs-20); }
 .lobby__burst-a { --accent: var(--orange); width: 72px; left: 300px; top: -12px; }
 .lobby__burst-b { --accent: var(--pink); width: 36px; left: -14px; top: 72px; }
@@ -24,6 +61,7 @@ body:has(.lobby) { background: radial-gradient(ellipse 120% 70% at 50% 62%, #5B1
   .lobby { padding: var(--s-6) var(--s-4); gap: var(--s-8); }
   .lobby__title h1, .lobby__rush { font-size: var(--fs-40); }
   .lobby__rush { margin-left: var(--s-8); }
+  .lobby__title h1 .chrome, .lobby__title h1 .neon { -webkit-text-stroke-width: 1px; }
   .lobby__tagline { font-size: var(--fs-16); }
   .lobby__burst-a { width: 44px; left: auto; right: 0; top: 0; }
   .lobby__burst-b { display: none; }
