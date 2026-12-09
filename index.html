@@ -3,14 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Five arcade games you play with your camera, mic and tilt. Nothing is stored." />
     <title>Sensor Rush</title>
   </head>
   <body>
-    <main class="wrap">
-      <h1>Sensor<br />Rush</h1>
-      <p class="muted">Five arcade cabinets you play with your camera, voice and tilt. Everything stays on your device.</p>
-      <section id="cabinets" class="grid" aria-label="Games"></section>
-    </main>
+    <canvas class="lobby-bg" aria-hidden="true"></canvas>
+    <div class="lobby">
+      <header class="lobby__top">
+        <div class="lobby__title">
+          <h1>Sensor Rush</h1>
+          <p class="lobby__tagline">Five arcade machines you play with your face, your voice and a tilt of the phone. The keyboard works on all of them.</p>
+        </div>
+        <div class="privacy" aria-live="polite">
+          <span class="privacy__count"><span class="score" id="stored">0</span><span class="label">bytes</span></span>
+          <p><strong>Stored on this device.</strong> Your camera, mic and scores never leave this tab, and a reload wipes them.</p>
+        </div>
+      </header>
+
+      <main>
+        <h2 class="sr-only">Cabinets</h2>
+        <div class="cabinets" id="cabinets"></div>
+      </main>
+
+      <footer class="lobby__bottom">
+        <section class="lobby__board" aria-labelledby="board-title">
+          <h2 id="board-title" class="lobby__h">Tonight's scores</h2>
+          <div id="board"></div>
+        </section>
+        <p class="muted lobby__note">Pick a machine with the mouse or Tab, then Enter. <a href="/styleguide">Styleguide</a></p>
+      </footer>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

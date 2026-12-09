@@ -18,10 +18,10 @@ export function startLobbyBg(canvas) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.setClearColor(ink);
   const scene = new Scene();
-  scene.fog = new Fog(ink, 10, 30);
+  scene.fog = new Fog(ink, 12, 36);
   const camera = new PerspectiveCamera(50, 1, 0.1, 60);
-  camera.position.set(0, 7, 14);
-  camera.lookAt(0, 0, -6);
+  camera.position.set(0, 12, 16);
+  camera.lookAt(0, 0, -2);
 
   const mesh = new InstancedMesh(new BoxGeometry(0.72, 1, 0.72), new MeshBasicMaterial(), COLS * ROWS);
   const sensors = ["camera", "mic", "tilt"];
@@ -54,7 +54,7 @@ export function startLobbyBg(canvas) {
         const k = kind[i];
         const lift = k ? 0.6 + boost[k] * 2.6 : 0;
         const y = 0.2 + Math.max(0, wave) * (0.5 + lift);
-        dummy.position.set(x - COLS / 2, y / 2, z - ROWS + 4);
+        dummy.position.set(x - COLS / 2, y / 2, z - ROWS + 10);
         dummy.scale.set(1, y, 1);
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);

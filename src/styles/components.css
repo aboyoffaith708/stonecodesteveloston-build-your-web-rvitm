@@ -213,6 +213,7 @@ a { color: var(--lime); text-underline-offset: 3px; text-decoration-thickness: 2
   border: 2px solid var(--line);
   border-radius: var(--r-sm);
 }
+.privacy__count { display: grid; justify-items: center; gap: var(--s-1); min-width: var(--s-12); }
 .privacy p { font-size: var(--fs-14); color: var(--muted); max-width: 30ch; }
 .privacy strong { color: var(--text); font-weight: 500; }
 
