@@ -1,20 +1,35 @@
-@import url("https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bungee&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;700&display=swap");
 
+/* Sensor Rush v2: arcade poster at night. References: illustrated cabinet poster (chrome lettering,
+   sunset glass, starbursts), pixel character select (1P vs 2P), LED high-score board (rainbow ranks). */
 :root {
-  /* Colour */
-  --ink: #0B0B14;
-  --panel: #15152A;
-  --line: #2A2A4A;
-  --text: #F2F2FF;
-  --muted: #9A9AC0;
-  --lime: #C6FF3D;   /* primary */
-  --pink: #FF3D81;   /* camera */
-  --cyan: #3DE0FF;   /* mic */
-  --amber: #FFB83D;  /* tilt */
-  --red: #FF4D4D;    /* danger */
+  /* Room */
+  --ink: #0E0726;     /* night: page ground */
+  --panel: #1E0F45;   /* cabinet body, panels */
+  --deep: #160A36;    /* screens, wells */
+  --line: #3B2A78;    /* borders, bezels */
+  --text: #FFF4FB;
+  --muted: #B9A8E6;
+
+  /* Signal */
+  --yellow: #FFE14D;  /* primary: coin buttons, the one thing to press */
+  --pink: #FF3D9A;    /* camera */
+  --cyan: #3DE6FF;    /* mic */
+  --orange: #FF7A3D;  /* tilt */
+  --red: #FF4D5E;     /* danger */
+  --green: #5CFF8A;   /* LED rank row only */
+  --blue: #3D5CFF;    /* extrusion, LED rank row */
+  --violet: #8A5CFF;  /* extrusion, glass */
+
+  /* Gradients, from the poster */
+  --sunset: linear-gradient(180deg, var(--yellow) 0%, var(--orange) 38%, var(--pink) 72%, var(--violet) 100%);
+  --chrome: linear-gradient(180deg, #FFFFFF 0%, #BFF4FF 40%, #5A7BFF 50%, #FFD1F0 62%, #FF7AC8 100%);
+  --glass: linear-gradient(160deg, #2A1466 0%, #4B1E7A 55%, #A0287F 100%);
+  --cabinet-side: linear-gradient(180deg, #FF3D9A 0%, #8A5CFF 55%, #3D5CFF 100%);
 
   /* Type */
-  --font-display: "Silkscreen", ui-monospace, monospace;
+  --font-marquee: "Bungee", "Silkscreen", system-ui, sans-serif; /* chrome titles, marquees */
+  --font-display: "Silkscreen", ui-monospace, monospace;         /* LED: scores, HUD, buttons */
   --font-body: "Space Grotesk", system-ui, sans-serif;
   --fs-12: 0.75rem;
   --fs-14: 0.875rem;
@@ -39,18 +54,25 @@
   /* Shape */
   --r-sm: 4px;
   --r-lg: 12px;
-  --accent: var(--lime);
-  /* ponytail: use as `box-shadow: var(--shadow-offset) var(--accent)` so a child's --accent wins
-     (a --shadow token holding var(--accent) would freeze to lime at :root) */
+  --accent: var(--yellow);
+  /* ponytail: write `box-shadow: var(--shadow-offset) var(--accent)` so a child's --accent wins
+     (a --shadow token holding var(--accent) would freeze at :root) */
   --shadow-offset: 4px 4px 0;
+  /* Stacked extrusion for marquee lettering, as on the poster and the Space Invaders title */
+  --extrude: 1px 1px 0 var(--blue), 2px 2px 0 var(--blue), 3px 3px 0 var(--blue), 4px 4px 0 var(--violet), 5px 5px 0 var(--violet), 6px 6px 0 #000;
+
+  /* Textures (authored SVG, no network) */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --led: radial-gradient(circle at 50% 50%, transparent 0 55%, rgb(14 7 38 / 0.55) 60%) 0 0 / 3px 3px;
 
   /* Motion */
   --t-fast: 120ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .accent-camera { --accent: var(--pink); }
 .accent-mic { --accent: var(--cyan); }
-.accent-tilt { --accent: var(--amber); }
+.accent-tilt { --accent: var(--orange); }
 .accent-danger { --accent: var(--red); }
 
 @media (prefers-reduced-motion: reduce) {

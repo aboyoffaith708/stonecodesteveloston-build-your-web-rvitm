@@ -26,6 +26,15 @@
         ],
         "createdAt": "2026-12-09T06:55:29.302Z",
         "reason": "false positive: index.html loads its CSS through main.js, so the static scan sees browser defaults; rendered sizes are h1 64px, tagline 20px, body 16px (checked in 1440px screenshot)"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/styles/components.css"
+        ],
+        "createdAt": "2026-12-09T06:59:36.859Z",
+        "reason": "chrome and neon lettering copy the user's reference images (Broncho cabinet poster chrome title, FIGHT! pink-cyan lettering) supplied 2026-12-09"
       }
     ]
   }

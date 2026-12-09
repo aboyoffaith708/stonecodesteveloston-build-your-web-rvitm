@@ -7,26 +7,25 @@ const COLS = 44, ROWS = 26;
 export function startLobbyBg(canvas) {
   let renderer;
   try {
-    renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: "low-power" });
+    renderer = new WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "low-power" });
   } catch {
     return null; // ponytail: plain ink background is the fallback, nothing else needed
   }
   const css = getComputedStyle(document.documentElement);
   const tok = (n) => new Color(css.getPropertyValue(`--${n}`).trim());
-  const ink = tok("ink");
 
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-  renderer.setClearColor(ink);
+  renderer.setClearColor(0x000000, 0); // sunset sky is CSS behind the canvas
   const scene = new Scene();
-  scene.fog = new Fog(ink, 12, 36);
+  scene.fog = new Fog(new Color("#2A0F5C"), 12, 34);
   const camera = new PerspectiveCamera(50, 1, 0.1, 60);
   camera.position.set(0, 12, 16);
   camera.lookAt(0, 0, -2);
 
   const mesh = new InstancedMesh(new BoxGeometry(0.72, 1, 0.72), new MeshBasicMaterial(), COLS * ROWS);
   const sensors = ["camera", "mic", "tilt"];
-  const palette = { camera: tok("pink"), mic: tok("cyan"), tilt: tok("amber") };
-  const dim = tok("line");
+  const palette = { camera: tok("pink"), mic: tok("cyan"), tilt: tok("orange") };
+  const dim = tok("panel");
   const kind = []; // sensor name per block, or null for a plain floor block
   for (let i = 0; i < COLS * ROWS; i++) {
     // Deterministic scatter: about 1 block in 7 carries a sensor colour.

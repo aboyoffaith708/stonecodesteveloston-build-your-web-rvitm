@@ -45,3 +45,15 @@ const ICON = {
 };
 export const icon = (name) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">${ICON[name]}</svg>`;
+
+// Joystick for the cabinet deck: black base, chrome shaft, red ball. Fixed colours, it is an object.
+export const stick = () =>
+  `<svg class="stick" viewBox="0 0 40 40" aria-hidden="true">
+    <ellipse cx="20" cy="34" rx="15" ry="5" fill="#000"/><ellipse cx="20" cy="32.5" rx="12" ry="3.5" fill="#3B2A78"/>
+    <rect x="18" y="14" width="4" height="19" fill="#BFF4FF" stroke="#000" stroke-width="1.5"/>
+    <circle cx="20" cy="12" r="9" fill="#FF4D5E" stroke="#000" stroke-width="2"/><circle cx="17" cy="9" r="2.5" fill="#fff" opacity=".85"/>
+  </svg>`;
+
+// Poster starburst, uses currentColor.
+export const burst = () =>
+  `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.0,0.0 13.3,7.2 18.0,1.6 16.6,7.4 22.4,6.0 16.8,10.7 24.0,12.0 18.3,13.7 22.4,18.0 15.5,15.5 18.0,22.4 13.7,18.3 12.0,24.0 10.7,16.8 6.0,22.4 7.4,16.6 1.6,18.0 7.2,13.3 0.0,12.0 5.7,10.3 1.6,6.0 8.5,8.5 6.0,1.6 10.3,5.7" fill="currentColor" stroke="#000" stroke-width=".6" stroke-linejoin="round"/></svg>`;

@@ -11,12 +11,14 @@
     <div class="lobby">
       <header class="lobby__top">
         <div class="lobby__title">
-          <h1>Sensor Rush</h1>
+          <span class="burst burst--spin lobby__burst-a" aria-hidden="true"></span>
+          <span class="burst lobby__burst-b" aria-hidden="true"></span>
+          <h1><span class="chrome">Sensor</span><br /><span class="neon lobby__rush">Rush!</span></h1>
           <p class="lobby__tagline">Five arcade machines you play with your face, your voice and a tilt of the phone. The keyboard works on all of them.</p>
         </div>
-        <div class="privacy" aria-live="polite">
-          <span class="privacy__count"><span class="score" id="stored">0</span><span class="label">bytes</span></span>
-          <p><strong>Stored on this device.</strong> Your camera, mic and scores never leave this tab, and a reload wipes them.</p>
+        <div class="led privacy" aria-live="polite">
+          <span class="privacy__count"><span class="label">Stored</span><span class="score" id="stored">0</span><span class="label">bytes</span></span>
+          <p><strong>Nothing leaves this tab.</strong> Camera, mic and scores stay in memory, and a reload wipes them.</p>
         </div>
       </header>
 
@@ -26,11 +28,11 @@
       </main>
 
       <footer class="lobby__bottom">
-        <section class="lobby__board" aria-labelledby="board-title">
-          <h2 id="board-title" class="lobby__h">Tonight's scores</h2>
+        <section class="led lobby__board" aria-labelledby="board-title">
+          <h2 id="board-title" class="board-title">High scores</h2>
           <div id="board"></div>
         </section>
-        <p class="muted lobby__note">Pick a machine with the mouse or Tab, then Enter. <a href="/styleguide">Styleguide</a></p>
+        <p class="lobby__note">Pick a machine with the mouse, or Tab then Enter. <a href="/styleguide">Styleguide</a></p>
       </footer>
     </div>
     <script type="module" src="/src/main.js"></script>
