@@ -2,7 +2,7 @@
 
 Building a web app by Tanya, Sumeru and Moksh.
 
-A browser arcade of five games you play with your face, your voice and a tilt of the phone. The keyboard works in every game. Nothing is stored and nothing leaves your device.
+A browser arcade of four games you play with your face, your voice and a tilt of the phone. The keyboard works in every game. Nothing is stored and nothing leaves your device.
 
 **Live:** https://sensor-rush.netlify.app
 
@@ -19,7 +19,6 @@ Every game has a Solo mode and a Versus mode. Versus is either **head to head** 
 | **Pew Pew** | 45-second shooter. Move your head left and right to steer the ship, and say "pew" to fire. Consecutive hits build a combo; a miss resets it. Game over if an invader reaches you or time runs out. | Camera (aim), mic (fire), phone tilt (aim) | Arrow keys to move, Space or tap to fire | Pass and play |
 | **Chomp** | Grid maze with two chasers. Point your head up, down, left or right, then open and close your mouth to move one cell. Grab every pickup in 60 seconds; clearing the maze earns a bonus. Getting caught ends the game. | Camera (direction and chomp), phone tilt (direction) | Arrow keys to aim, Space to chomp; on a phone, tilt to aim and tap to chomp | Pass and play |
 | **Jump Run** | Endless runner. Stand still to set your height, then raise your head to jump low blocks and dip it to duck high bars. Both lines show on the camera preview. Score is distance; one hit ends the run. | Camera | Up and down arrows; on a phone, tap to jump and swipe down to duck | Head to head: same course, last one running wins |
-| **Duck** | Five rounds. Stand still to set your height, then duck under the laser the moment it fires. Faster ducks score more; ducking early is a false start. | Camera | Down arrow or tap | Head to head: fastest duck wins each round |
 | **Tilt** | Keep a ball on a round plate while nudges get stronger. Tilt your head to roll it sideways and nod to roll it forward and back. Score is seconds survived x 100. | Camera, phone tilt | Arrow keys | Head to head: two plates, last ball standing wins |
 
 **Coin Drop**, on the Test bench, is a keyboard test game for trying every mode. Add `?quick` to the address for short rounds.

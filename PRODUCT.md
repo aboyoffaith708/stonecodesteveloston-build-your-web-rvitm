@@ -16,7 +16,7 @@ Friends at a laptop, at home or in a room together. One person plays at a time w
 
 ## Product Purpose
 
-A browser arcade of 5 short games controlled by camera, mic and tilt, with the keyboard always working as a fallback. Success: a group passes the laptop around for a round of games and nobody has to think about where their face or voice went.
+A browser arcade of 4 short games controlled by camera, mic and tilt, with the keyboard always working as a fallback. Success: a group passes the laptop around for a round of games and nobody has to think about where their face or voice went.
 
 ## Positioning
 
@@ -27,7 +27,7 @@ Privacy-first fun. Nothing is stored: no localStorage, sessionStorage, IndexedDB
 - Every game is one file in `src/games/` with `{ id, name, sensors, hint, start(canvas, ctx, onDone), stop() }`.
 - Laptop first (1280px+ landscape), still usable at 400px.
 - Keyboard works everywhere.
-- The 5 games are not designed yet; the lobby must handle fewer than 5 gracefully.
+- Four games: Pew Pew, Chomp, Jump Run, Tilt (Duck was removed on 2026-12-09).
 
 ## Brand Commitments
 

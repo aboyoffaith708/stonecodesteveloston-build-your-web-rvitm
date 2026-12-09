@@ -1,6 +1,6 @@
 # Sensor Rush
 
-A browser arcade of 5 sensor-controlled games. Vite + vanilla JS. Static site, no backend, no React.
+A browser arcade of 4 sensor-controlled games. Vite + vanilla JS. Static site, no backend, no React.
 
 ## Rules
 
@@ -17,8 +17,8 @@ A browser arcade of 5 sensor-controlled games. Vite + vanilla JS. Static site, n
   - `mic` is `{ level(), onSpike(cb), threshold(), active() }` (`src/sensors/mic.js`; spikes have a 150 ms cooldown and follow the sensitivity slider). `tilt` is `{ x(), y(), active() }` (`src/sensors/tilt.js`, phones only, smoothed with a deadzone).
   - Shared helpers for game files (loop, keys, listeners, token colours, text) are in `src/kit.js`.
   - `setScore(n)` updates the HUD.
-- **Versus.** A game declares `versus: "split"` (head to head) or `"pass"` (pass and play); the lineup in `src/registry.js` sets it for the five cabinets. Rules (single round or best of 3, draws) live in `src/match.js`, robot host lines in `src/host.js`.
-- **Registry.** `src/registry.js` loads every valid file in `src/games/` (checked by `src/contract.js`). The five lobby cabinets are the `LINEUP` there (Pew Pew, Chomp, Jump Run, Duck, Tilt); a game file whose `id` matches a slot fills it. Other games, like the `coin-drop` test game, show on the Test bench. Coin Drop offers both versus kinds so every flow can be tried; add `?quick` to the URL for 5-second rounds.
+- **Versus.** A game declares `versus: "split"` (head to head) or `"pass"` (pass and play); the lineup in `src/registry.js` sets it for the four cabinets. Rules (single round or best of 3, draws) live in `src/match.js`, robot host lines in `src/host.js`.
+- **Registry.** `src/registry.js` loads every valid file in `src/games/` (checked by `src/contract.js`). The four lobby cabinets are the `LINEUP` there (Pew Pew, Chomp, Jump Run, Tilt); a game file whose `id` matches a slot fills it. Other games, like the `coin-drop` test game, show on the Test bench. Coin Drop offers both versus kinds so every flow can be tried; add `?quick` to the URL for 5-second rounds.
 - **Sensors.** Only `src/sensors/` touches getUserMedia and device orientation; `manager.js` owns on/off state and permission. Leaving a game switches off every sensor that game turned on. Permission is only requested from a click (sensor bar, camera preview, or Play). Camera games get a face check first (`src/sensors/face.js`, MediaPipe running in the browser from files this site serves). A missing or denied sensor never blocks a game: the runner explains it and starts in fallback mode.
 - **Rendering.** Games draw on a 2D canvas. Three.js is used only for the lobby background (`src/lobby-bg.js`).
 - **Commits.** Small commits with messages that say what changed.

@@ -1,13 +1,12 @@
 // Game registry: every file in src/games/ that passes the contract becomes playable.
 import { checkGame } from "./contract.js";
 
-// The five cabinets in the lobby, in order. Art is the cabinet screen image in public/art/.
+// The four cabinets in the lobby, in order. Art is the cabinet screen image in public/art/.
 // versus: "split" = head to head on one camera, "pass" = pass and play. Sensors here are the plan until a game file exists; the file then wins.
 const LINEUP = [
   { id: "pew-pew", versus: "pass", name: "Pew Pew", sensors: ["camera", "mic", "tilt"], art: "/art/pewpew.webp" },
   { id: "chomp", versus: "pass", name: "Chomp", sensors: ["camera", "tilt"], art: "/art/chomp.webp" },
   { id: "jump-run", versus: "split", name: "Jump Run", sensors: ["camera"], art: "/art/jumprun.webp" },
-  { id: "duck", versus: "split", name: "Duck", sensors: ["camera"], art: "/art/duck.webp" },
   { id: "tilt", versus: "split", name: "Tilt", sensors: ["camera", "tilt"], art: "/art/tilt.webp" },
 ];
 
