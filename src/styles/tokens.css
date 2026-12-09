@@ -1,0 +1,62 @@
+@import url("https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;700&display=swap");
+
+:root {
+  /* Colour */
+  --ink: #0B0B14;
+  --panel: #15152A;
+  --line: #2A2A4A;
+  --text: #F2F2FF;
+  --muted: #9A9AC0;
+  --lime: #C6FF3D;   /* primary */
+  --pink: #FF3D81;   /* camera */
+  --cyan: #3DE0FF;   /* mic */
+  --amber: #FFB83D;  /* tilt */
+  --red: #FF4D4D;    /* danger */
+
+  /* Type */
+  --font-display: "Silkscreen", ui-monospace, monospace;
+  --font-body: "Space Grotesk", system-ui, sans-serif;
+  --fs-12: 0.75rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-20: 1.25rem;
+  --fs-28: 1.75rem;
+  --fs-40: 2.5rem;
+  --fs-64: 4rem;
+
+  /* Space, 4px grid */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+
+  /* Shape */
+  --r-sm: 4px;
+  --r-lg: 12px;
+  --accent: var(--lime);
+  /* ponytail: use as `box-shadow: var(--shadow-offset) var(--accent)` so a child's --accent wins
+     (a --shadow token holding var(--accent) would freeze to lime at :root) */
+  --shadow-offset: 4px 4px 0;
+
+  /* Motion */
+  --t-fast: 120ms;
+}
+
+.accent-camera { --accent: var(--pink); }
+.accent-mic { --accent: var(--cyan); }
+.accent-tilt { --accent: var(--amber); }
+.accent-danger { --accent: var(--red); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
