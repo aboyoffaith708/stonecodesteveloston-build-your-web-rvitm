@@ -119,12 +119,13 @@ export default {
           ctx.beginPath(); ctx.moveTo(ex, LINE); ctx.lineTo(p.x0 + p.w, LINE); ctx.stroke(); ctx.setLineDash([]);
         }
         if (phase === "fire" || (phase === "result" && phaseT < 0.25)) { ctx.fillStyle = C.red; ctx.fillRect(ex, LINE - 9, p.w - 40, 18); }
-        if (p.label) text(ctx, p.label, p.x0 + 24, 56, { size: 32, color: p.colour });
-        text(ctx, String(Math.max(0, p.total)), p.x0 + p.w - 24, 56, { size: 32, color: C.yellow, align: "right" });
+        const labelY = versus ? 104 : 56; // below the shared round counter in head to head
+        if (p.label) text(ctx, p.label, p.x0 + 24, labelY, { size: 32, color: p.colour });
+        text(ctx, String(Math.max(0, p.total)), p.x0 + p.w - 24, labelY, { size: 32, color: C.yellow, align: "right" });
         if (p.note) text(ctx, p.note, cx, H - 40, { size: 36, color: p.note === "Zapped" || p.note === "False start" ? C.red : C.green, align: "center" });
       });
       const status = phase === "calibrate" ? "Stand still" : phase === "wait" ? (players.some((p) => p.down) ? "Stand up" : "Get ready") : phase === "charge" ? "Charging..." : phase === "fire" ? "DUCK!" : banner;
-      text(ctx, status, W / 2, 120, { size: 44, color: phase === "fire" ? C.red : C.text, align: "center" });
+      text(ctx, status, W / 2, versus ? 176 : 120, { size: 44, color: phase === "fire" ? C.red : C.text, align: "center" });
       text(ctx, `Round ${Math.max(1, round)} of ${rounds}`, W / 2, 56, { size: 24, color: C.muted, align: "center" });
     });
   },

@@ -122,7 +122,7 @@ export default {
         const top = p.cy - R - 24;
         if (p.label) text(ctx, p.label, p.cx - R, top, { size: 32, color: p.colour });
         text(ctx, `${p.time.toFixed(1)}s`, p.cx + (versus ? R : 0), top, { size: 32, color: C.yellow, align: versus ? "right" : "center" });
-        if (t < CALIBRATE) text(ctx, "Hold still", p.cx, p.cy + R + 60, { size: 28, color: C.text, align: "center" });
+        if (t < CALIBRATE) text(ctx, faceFor(players.indexOf(p)) ? "Hold still" : "Get ready", p.cx, p.cy - 60, { size: 40, color: C.text, align: "center" });
         else if (!p.alive) text(ctx, "Out!", p.cx, p.cy + 10, { size: 64, color: C.red, align: "center" });
       });
     });
