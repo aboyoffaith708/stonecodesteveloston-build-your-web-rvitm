@@ -327,8 +327,7 @@ a { color: var(--cyan); text-underline-offset: 3px; text-decoration-thickness: 2
 .board tbody tr:nth-child(8) { --rank: #7D9BFF; }
 
 /* ---------- Modal: native <dialog class="modal"> ---------- */
-.modal {
-  --accent: var(--pink);
+.modal { /* --accent from an .accent-* class on the dialog; :root default is yellow */
   width: min(440px, calc(100vw - var(--s-8)));
   padding: var(--s-8);
   background: var(--grain), var(--panel);

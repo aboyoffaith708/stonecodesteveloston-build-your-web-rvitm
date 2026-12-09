@@ -31,6 +31,7 @@
         <div class="led privacy" aria-live="polite">
           <span class="privacy__count"><span class="label">Stored</span><span class="score" id="stored">0</span><span class="label">bytes</span></span>
           <p><strong>Nothing leaves this tab.</strong> Camera, mic and scores stay in memory, and closing the tab wipes them.</p>
+          <button class="btn btn--ghost" id="reset-open">Reset session</button>
         </div>
       </header>
 
@@ -62,6 +63,33 @@
     </div>
 
     <section class="runner" id="runner" hidden aria-label="Game"></section>
+
+    <dialog class="modal accent-camera" id="mode-dlg" aria-labelledby="mode-title">
+      <form method="dialog" class="mode">
+        <p class="label">Choose a mode</p>
+        <h2 id="mode-title"><span class="chrome" id="mode-name"></span></h2>
+        <div class="mode__options" id="mode-options"></div>
+        <div class="mode__rounds" id="mode-rounds">
+          <p class="label" id="rounds-label">Versus match</p>
+          <div class="mode__toggle" role="group" aria-labelledby="rounds-label">
+            <button type="button" class="btn btn--primary" data-rounds="1" aria-pressed="true">Single round</button>
+            <button type="button" class="btn btn--ghost" data-rounds="3" aria-pressed="false">Best of 3</button>
+          </div>
+        </div>
+        <div class="modal__actions"><button class="btn btn--ghost" value="cancel">Cancel</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="modal accent-danger" id="reset-dlg" aria-labelledby="reset-title">
+      <form method="dialog" class="mode">
+        <h2 id="reset-title"><span class="chrome">Reset session?</span></h2>
+        <p class="runner__hint">This clears every score and set of initials on all the machines. Sensors stay as they are.</p>
+        <div class="modal__actions">
+          <button class="btn btn--danger" value="reset">Reset session</button>
+          <button class="btn btn--ghost" value="cancel" autofocus>Keep scores</button>
+        </div>
+      </form>
+    </dialog>
 
     <script type="module" src="/src/main.js"></script>
   </body>

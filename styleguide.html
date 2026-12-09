@@ -78,6 +78,8 @@
         <a href="#board">High scores</a>
         <a href="#modal">Modal and input</a>
         <a href="#toast">Toast</a>
+        <a href="#initials">Initials entry</a>
+        <a href="#host">Robot host</a>
       </nav>
 
       <main>
@@ -241,7 +243,7 @@
           <h2>Modal and input</h2>
           <p>Native dialog, so Escape closes it and focus stays inside. Used for game over and entering initials.</p>
           <button class="btn btn--ghost" id="open-modal">Open game over</button>
-          <dialog class="modal" id="dlg" aria-labelledby="dlg-title">
+          <dialog class="modal accent-camera" id="dlg" aria-labelledby="dlg-title">
             <form method="dialog" class="sg-stack" style="gap: var(--s-5)">
               <h2 id="dlg-title"><span class="chrome">Game over</span></h2>
               <span class="score score--big">1337</span>
@@ -266,6 +268,17 @@
             <button class="btn btn--ghost" id="t-bad">Danger toast</button>
           </div>
         </section>
+        <section id="initials">
+          <h2>Initials entry</h2>
+          <p>Three letters, arcade style. Up and down change a letter, left and right move, typing a letter fills it, Enter saves. On touch, use the arrow buttons and tap a letter to pick it. The selected letter is yellow.</p>
+          <div id="ini-demo"></div>
+        </section>
+
+        <section id="host">
+          <h2>Robot host</h2>
+          <p>A short line on the winner screen. Friendly teasing only, never about the player's looks or voice.</p>
+          <figure class="host"><span class="host__bot accent-mic" aria-hidden="true" id="host-bot"></span><blockquote>Photo finish! Player 2 edges it by 30. Rematch, Player 1?</blockquote></figure>
+        </section>
       </main>
     </div>
 
@@ -273,6 +286,8 @@
       import "/src/styles/tokens.css";
       import "/src/styles/components.css";
       import "/src/styles/lobby.css";
+      import "/src/styles/shell.css";
+      import { askInitials } from "/src/initials.js";
       import { toast, bindSliders, storedBytes, icon, stick, burst } from "/src/ui.js";
 
       const $ = (s) => document.querySelector(s);
@@ -338,6 +353,8 @@
       ].map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("");
 
       for (const b of document.querySelectorAll(".sg-head .burst")) b.innerHTML = burst();
+      askInitials($("#ini-demo"), { heading: "New high score", who: "Sample", score: 4200 }).then((v) => toast(`Saved ${v} (demo only)`));
+      $("#host-bot").innerHTML = icon("robot");
       bindSliders();
       $("#stored").textContent = storedBytes();
 

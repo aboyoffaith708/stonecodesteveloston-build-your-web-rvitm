@@ -42,6 +42,9 @@ const ICON = {
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
   tilt: '<rect x="7" y="3" width="10" height="18" rx="1" transform="rotate(-18 12 12)"/><path d="M2 17c1.5 2 3.5 3.3 6 4M22 7c-1.5-2-3.5-3.3-6-4"/>',
   empty: '<rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3 3"/><path d="M12 9v6M9 12h6"/>',
+  up: '<path d="M6 15l6-6 6 6"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
+  robot: '<rect x="4" y="7" width="16" height="12" rx="2"/><path d="M12 7V4M9 19v2M15 19v2M2 12v3M22 12v3"/><rect x="8" y="11" width="2" height="2"/><rect x="14" y="11" width="2" height="2"/><path d="M9 16h6"/>',
 };
 export const icon = (name) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">${ICON[name]}</svg>`;

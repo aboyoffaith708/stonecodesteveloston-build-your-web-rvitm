@@ -4,13 +4,19 @@ A browser arcade of 5 sensor-controlled games. Vite + vanilla JS. Static site, n
 
 ## Rules
 
-- **Privacy: nothing is stored.** No localStorage, sessionStorage, IndexedDB, cookies, or network calls carrying user data. Camera frames, audio and motion readings are processed in the browser for the current moment and discarded. Never log them. Scores and initials live in memory only (`src/scores.js`) and reset when the page reloads.
+- **Privacy: nothing is stored.** No localStorage, sessionStorage, IndexedDB, cookies, or network calls carrying user data. Camera frames, audio and motion readings are processed in the browser for the current moment and discarded. Never log them. Scores and initials live in memory only (`src/scores.js`, top 10 per game, labelled "This session") and reset on reload or with the lobby's Reset session button.
 - **Laptop first.** Design for a 1280px+ landscape screen with webcam and mic as the primary inputs. Still usable on a 400px phone, where tilt and touch take over. Keyboard works everywhere.
 - **Game contract.** Every game is one file in `src/games/` exporting
   `{ id, name, sensors: ["camera"|"mic"|"tilt"], hint, start(canvas, ctx, onDone), stop() }`.
   `onDone(score)` ends the game. `stop()` must cancel its loop and remove every listener it added; the runner calls it on quit and after `onDone`.
-  The runner also passes a 4th argument, `api = { fallback, sensors, setScore }`: `fallback` is a Set of the game's sensors that are not available this round (play with the keyboard for those), `sensors` is `src/sensors/manager.js` (`isOn`, `video`, `micLevel()`, `tilt()`), and `setScore(n)` updates the HUD.
-- **Registry.** `src/registry.js` loads every valid file in `src/games/` (checked by `src/contract.js`). The five lobby cabinets are the `LINEUP` there (Pew Pew, Chomp, Jump Run, Duck, Tilt); a game file whose `id` matches a slot fills it. Other games, like the `coin-drop` keyboard test game, show on the Test bench.
+  The runner also passes a 4th argument, `api = { mode, player, fallback, sensors, face, faces, setScore }`:
+  - `mode` is `"solo"` or `"versus"`. In `"versus"` (head to head) the game splits the screen left and right, each player's face steers their own side, both play at once, and the game must call `onDone({ p1, p2 })` and `setScore({ p1, p2 })`. Without a camera, Player 1 uses A/D (and W/S if needed) and Player 2 the arrow keys.
+  - `player` is 1 or 2 during pass and play (each turn is a normal solo run).
+  - `fallback` is a Set of sensors not available this round (play with the keyboard for those). `sensors` is `src/sensors/manager.js` (`isOn`, `video`, `micLevel()`, `tilt()`).
+  - `face()` gives the biggest face, `faces()` gives `{ p1, p2 }` (left and right half), each as a mirrored 0..1 box or null.
+  - `setScore(n)` updates the HUD.
+- **Versus.** A game declares `versus: "split"` (head to head) or `"pass"` (pass and play); the lineup in `src/registry.js` sets it for the five cabinets. Rules (single round or best of 3, draws) live in `src/match.js`, robot host lines in `src/host.js`.
+- **Registry.** `src/registry.js` loads every valid file in `src/games/` (checked by `src/contract.js`). The five lobby cabinets are the `LINEUP` there (Pew Pew, Chomp, Jump Run, Duck, Tilt); a game file whose `id` matches a slot fills it. Other games, like the `coin-drop` test game, show on the Test bench. Coin Drop offers both versus kinds so every flow can be tried; add `?quick` to the URL for 5-second rounds.
 - **Sensors.** Only `src/sensors/manager.js` touches getUserMedia and device orientation. Permission is only requested from a click (sensor bar, camera preview, or Play). Camera games get a face check first (`src/sensors/face.js`, MediaPipe running in the browser from files this site serves). A missing or denied sensor never blocks a game: the runner explains it and starts in fallback mode.
 - **Rendering.** Games draw on a 2D canvas. Three.js is used only for the lobby background (`src/lobby-bg.js`).
 - **Commits.** Small commits with messages that say what changed.
