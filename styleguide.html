@@ -186,7 +186,7 @@
 
         <section id="cabinet">
           <h2>Cabinet</h2>
-          <p>One machine per game. The sides fade from the sense's colour to violet and blue. Hover or keyboard focus lifts the machine and lights the marquee; in the lobby the 3D floor swells in that colour too. The first three are shown lit.</p>
+          <p>One machine per game. The sides fade from the sense's colour to violet and blue. Hover or keyboard focus lifts the machine and lights the marquee; in the lobby the 3D floor swells in that colour too. The first three are shown lit. A game with artwork in public/art shows it on the screen instead of the drawn sunset, as on the last one.</p>
           <div class="sg-cabs" id="cabs"></div>
         </section>
 
@@ -322,9 +322,9 @@
         cab("camera", "Camera cab", "Sample cabinet. Lean to steer; arrow keys work too.", true) +
         cab("mic", "Mic cab", "Sample cabinet. Make noise to jump; space bar works too.", true) +
         cab("tilt", "Tilt cab", "Sample cabinet. Tilt the phone; arrow keys work too.", true) +
-        `<article class="cabinet cabinet--empty" style="--accent: var(--violet)">
-          <h3 class="cabinet__marquee">Slot 5</h3>
-          <div class="cabinet__screen">${icon("empty")}</div>
+        `<article class="cabinet accent-tilt">
+          <h3 class="cabinet__marquee">Tilt</h3>
+          <div class="cabinet__screen cabinet__screen--art"><img src="/art/tilt.webp" alt="" loading="lazy" decoding="async" width="800" height="603" /></div>
           <div class="cabinet__deck">
             <div class="cabinet__controls" aria-hidden="true">${stick()}<span class="knobs"><span class="knob"></span><span class="knob" style="--accent: var(--cyan)"></span></span></div>
             <p class="cabinet__hint">No game in this machine yet.</p>

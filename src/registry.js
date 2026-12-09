@@ -1,14 +1,14 @@
 // Game registry: every file in src/games/ that passes the contract becomes playable.
 import { checkGame } from "./contract.js";
 
-// The five cabinets in the lobby, in order. Sensors here are the plan until a game file exists; the file then wins.
+// The five cabinets in the lobby, in order. Art is the cabinet screen image in public/art/. Sensors here are the plan until a game file exists; the file then wins.
 // ponytail: sensor choices per game are a first guess, change them here when the games are designed.
 const LINEUP = [
-  { id: "pew-pew", name: "Pew Pew", sensors: ["camera", "mic"] },
-  { id: "chomp", name: "Chomp", sensors: ["camera"] },
-  { id: "jump-run", name: "Jump Run", sensors: ["mic"] },
-  { id: "duck", name: "Duck", sensors: ["camera"] },
-  { id: "tilt", name: "Tilt", sensors: ["tilt"] },
+  { id: "pew-pew", name: "Pew Pew", sensors: ["camera", "mic"], art: "/art/pewpew.webp" },
+  { id: "chomp", name: "Chomp", sensors: ["camera"], art: "/art/chomp.webp" },
+  { id: "jump-run", name: "Jump Run", sensors: ["mic"], art: "/art/jumprun.webp" },
+  { id: "duck", name: "Duck", sensors: ["camera"], art: "/art/duck.webp" },
+  { id: "tilt", name: "Tilt", sensors: ["tilt"], art: "/art/tilt.webp" },
 ];
 
 const loaded = new Map();

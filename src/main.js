@@ -39,6 +39,10 @@ mic.addEventListener("input", () => sensors.setMicSensitivity(+mic.value));
 bindSliders();
 
 /* ---------- Cabinets ---------- */
+// Cabinet screen: the game's artwork when it has one (decorative, so empty alt), else the sense icon on the sunset.
+const screen = (art, sensor) => art
+  ? `<div class="cabinet__screen cabinet__screen--art"><img src="${art}" alt="" loading="lazy" decoding="async" width="800" height="603" /></div>`
+  : `<div class="cabinet__screen">${icon(sensor ?? "empty")}</div>`;
 const scoreText = (id) => (bestScore(id) == null ? "None yet" : String(bestScore(id)));
 function cabinet(slot) {
   const first = slot.sensors[0];
@@ -46,7 +50,7 @@ function cabinet(slot) {
   return `
   <article class="cabinet ${ACCENT[first] ?? ""}" ${first ? `data-sensor="${first}"` : ""}>
     <h3 class="cabinet__marquee">${esc(slot.name)}</h3>
-    <div class="cabinet__screen">${icon(first ?? "empty")}</div>
+    ${screen(slot.art, first)}
     <div class="cabinet__deck">
       <div class="cabinet__controls" aria-hidden="true">${stick()}<span class="knobs"><span class="knob"></span><span class="knob" style="--accent: var(--cyan)"></span></span></div>
       <div class="cabinet__pills" aria-label="Uses">${slot.sensors.map((s) => `<span class="pill" data-sensor="${s}" data-state="${PILL_STATE[sensors.getState(s)]}">${s}</span>`).join("")}</div>
