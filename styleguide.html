@@ -5,178 +5,316 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Sensor Rush · Styleguide</title>
     <style>
-      .sg-section { margin-bottom: var(--s-16); }
-      .sg-row { display: flex; flex-wrap: wrap; gap: var(--s-4); align-items: center; }
-      .sg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-4); }
-      .sg-swatch { border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: var(--panel); }
-      .sg-swatch div { height: var(--s-16); }
-      .sg-swatch p { margin: 0; padding: var(--s-2) var(--s-3); font-size: var(--fs-12); }
-      .sg-type p { margin: 0 0 var(--s-3); line-height: 1.15; overflow-wrap: anywhere; }
-      .sg-type small { display: block; font: 400 var(--fs-12)/1.4 var(--font-body); color: var(--muted); }
+      .sg { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--s-12); max-width: 1440px; margin: 0 auto; padding: var(--s-10); }
+      .sg-nav { position: sticky; top: var(--s-10); align-self: start; display: grid; gap: var(--s-1); }
+      .sg-nav a { display: block; padding: var(--s-1) var(--s-2); color: var(--muted); text-decoration: none; font-size: var(--fs-14); border-radius: var(--r-sm); }
+      .sg-nav a:hover { color: var(--text); background: var(--panel); }
+      .sg-nav .sg-home { margin-bottom: var(--s-4); color: var(--lime); font: 400 var(--fs-16)/1.2 var(--font-display); padding-left: var(--s-2); }
+      .sg-head { display: grid; gap: var(--s-4); margin-bottom: var(--s-16); max-width: 60ch; }
+      .sg-head p { font-size: var(--fs-20); color: var(--muted); }
+      .sg section { padding: var(--s-10) 0; border-top: 2px solid var(--line); scroll-margin-top: var(--s-4); }
+      .sg section > h2 { margin-bottom: var(--s-2); }
+      .sg section > p { color: var(--muted); margin-bottom: var(--s-8); max-width: 65ch; }
+      .sg-row { display: flex; flex-wrap: wrap; gap: var(--s-5); align-items: center; }
+      .sg-stack { display: grid; gap: var(--s-6); }
+      .sg-swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-4); }
+      .sg-swatch { border: 2px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: var(--panel); }
+      .sg-swatch div { height: 88px; }
+      .sg-swatch p { padding: var(--s-3); font-size: var(--fs-12); line-height: 1.5; }
+      .sg-swatch code { font: 700 var(--fs-14)/1.4 var(--font-body); color: var(--text); }
+      .sg-type { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--s-3) var(--s-6); align-items: baseline; }
+      .sg-type p { line-height: 1.1; overflow-wrap: anywhere; }
       .sg-space { display: grid; gap: var(--s-2); }
-      .sg-space div { display: flex; align-items: center; gap: var(--s-3); font-size: var(--fs-12); color: var(--muted); }
-      .sg-space span { display: block; height: var(--s-3); background: var(--lime); }
-      .sg-box { width: 96px; height: 64px; display: grid; place-items: center; background: var(--panel); border: 2px solid var(--accent); font-size: var(--fs-12); color: var(--muted); }
-      .sg-label { font-size: var(--fs-12); color: var(--muted); margin: var(--s-6) 0 var(--s-2); text-transform: uppercase; letter-spacing: 0.06em; }
+      .sg-space div { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: var(--s-4); }
+      .sg-space span:last-child { display: block; height: var(--s-4); background: var(--lime); border-radius: 1px; }
+      .sg-box { width: 128px; height: 88px; display: grid; place-items: center; background: var(--panel); border: 2px solid var(--accent); }
+      .sg-cabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-6); }
+      .sg-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-10); align-items: start; }
+      .sg-panel { padding: var(--s-5); background: var(--panel); border: 2px solid var(--line); border-radius: var(--r-sm); }
+      .sg-icons { display: flex; gap: var(--s-6); }
+      .sg-icons figure { margin: 0; display: grid; justify-items: center; gap: var(--s-2); }
+      .sg-icons svg { width: var(--s-12); height: var(--s-12); }
+      @media (max-width: 1100px) {
+        .sg-swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .sg-cabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (max-width: 767px) {
+        .sg { grid-template-columns: minmax(0, 1fr); padding: var(--s-6) var(--s-4); gap: var(--s-6); }
+        .sg-nav { position: static; display: flex; flex-wrap: wrap; }
+        .sg-nav .sg-home { width: 100%; margin-bottom: var(--s-2); }
+        .sg-swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .sg-cabs, .sg-two { grid-template-columns: 1fr; }
+        .sg-type { grid-template-columns: 1fr; gap: var(--s-1); }
+        .sg-type p { margin-bottom: var(--s-3); }
+      }
     </style>
   </head>
   <body>
-    <main class="wrap">
-      <p><a href="/">&larr; Arcade</a></p>
-      <h1>Styleguide</h1>
-      <p class="muted">Every token and component in Sensor Rush. Source: src/styles/tokens.css and components.css.</p>
+    <div class="sg">
+      <nav class="sg-nav" aria-label="Styleguide sections">
+        <a class="sg-home" href="/">Sensor Rush</a>
+        <a href="#colour">Colour</a>
+        <a href="#type">Type</a>
+        <a href="#spacing">Spacing</a>
+        <a href="#shape">Radius and shadow</a>
+        <a href="#icons">Icons</a>
+        <a href="#buttons">Buttons</a>
+        <a href="#pills">Sensor pills</a>
+        <a href="#slider">Slider</a>
+        <a href="#cabinet">Cabinet</a>
+        <a href="#hud">HUD and game screen</a>
+        <a href="#score">Score digits</a>
+        <a href="#privacy">Privacy meter</a>
+        <a href="#board">Scoreboard</a>
+        <a href="#modal">Modal and input</a>
+        <a href="#toast">Toast</a>
+      </nav>
 
-      <section class="sg-section">
-        <h2>Colour</h2>
-        <div class="sg-swatches" id="swatches"></div>
-      </section>
+      <main>
+        <header class="sg-head">
+          <h1>Styleguide</h1>
+          <p>Every token and component in Sensor Rush, live. Tokens live in src/styles/tokens.css, components in src/styles/components.css.</p>
+        </header>
 
-      <section class="sg-section sg-type">
-        <h2>Type</h2>
-        <p class="sg-label">Silkscreen, display and scores</p>
-        <div id="type-display"></div>
-        <p class="sg-label">Space Grotesk, body</p>
-        <div id="type-body"></div>
-      </section>
+        <section id="colour">
+          <h2>Colour</h2>
+          <p>Ink is the room, panel is the machine. Each sense has its own colour, everywhere: pink for camera, cyan for mic, amber for tilt. Lime is the one thing to press. Red only for danger.</p>
+          <div class="sg-swatches" id="swatches"></div>
+        </section>
 
-      <section class="sg-section">
-        <h2>Spacing</h2>
-        <p class="muted">4px grid.</p>
-        <div class="sg-space" id="space"></div>
-      </section>
-
-      <section class="sg-section">
-        <h2>Radius and shadow</h2>
-        <div class="sg-row">
-          <div class="sg-box" style="border-radius: var(--r-sm)">r-sm 4</div>
-          <div class="sg-box" style="border-radius: var(--r-lg)">r-lg 12</div>
-          <div class="sg-box" style="border-radius: var(--r-sm); box-shadow: var(--shadow-offset) var(--accent)">lime</div>
-          <div class="sg-box accent-camera" style="border-radius: var(--r-sm); box-shadow: var(--shadow-offset) var(--accent)">camera</div>
-          <div class="sg-box accent-mic" style="border-radius: var(--r-sm); box-shadow: var(--shadow-offset) var(--accent)">mic</div>
-          <div class="sg-box accent-tilt" style="border-radius: var(--r-sm); box-shadow: var(--shadow-offset) var(--accent)">tilt</div>
-          <div class="sg-box accent-danger" style="border-radius: var(--r-sm); box-shadow: var(--shadow-offset) var(--accent)">danger</div>
-        </div>
-      </section>
-
-      <section class="sg-section">
-        <h2>Buttons</h2>
-        <div class="sg-row">
-          <button class="btn btn--primary">Play</button>
-          <button class="btn btn--ghost">Scores</button>
-          <button class="btn btn--danger">Quit</button>
-          <button class="btn btn--primary" disabled>Disabled</button>
-        </div>
-      </section>
-
-      <section class="sg-section">
-        <h2>Sensor pills</h2>
-        <div class="sg-row">
-          <span class="pill" data-sensor="camera" data-state="off">Camera off</span>
-          <span class="pill" data-sensor="camera" data-state="on">Camera on</span>
-          <span class="pill" data-sensor="mic" data-state="on">Mic on</span>
-          <span class="pill" data-sensor="tilt" data-state="on">Tilt on</span>
-          <span class="pill" data-sensor="mic" data-state="denied">Mic denied</span>
-        </div>
-      </section>
-
-      <section class="sg-section">
-        <h2>Cabinet card</h2>
-        <div class="grid">
-          <article class="cabinet accent-camera">
-            <h3 class="cabinet__title">Face Dodge</h3>
-            <div class="cabinet__pills"><span class="pill" data-sensor="camera" data-state="off">Camera</span></div>
-            <p class="cabinet__hint">Lean left and right to dodge. Arrow keys work too.</p>
-            <button class="btn btn--primary">Play</button>
-          </article>
-          <article class="cabinet accent-mic">
-            <h3 class="cabinet__title">Shout Jump</h3>
-            <div class="cabinet__pills"><span class="pill" data-sensor="mic" data-state="on">Mic</span></div>
-            <p class="cabinet__hint">Make noise to jump. Space bar works too.</p>
-            <button class="btn btn--primary">Play</button>
-          </article>
-          <article class="cabinet accent-tilt">
-            <h3 class="cabinet__title">Tilt Maze</h3>
-            <div class="cabinet__pills"><span class="pill" data-sensor="tilt" data-state="denied">Tilt denied</span></div>
-            <p class="cabinet__hint">Tilt your phone to roll the ball. Arrow keys work too.</p>
-            <button class="btn btn--primary">Play</button>
-          </article>
-        </div>
-      </section>
-
-      <section class="sg-section">
-        <h2>HUD and game screen</h2>
-        <div class="hud" style="margin-bottom: var(--s-3)">
-          <span class="hud__label">Face Dodge</span>
-          <span class="score">004200</span>
-          <button class="btn btn--ghost">Pause</button>
-        </div>
-        <div class="screen"><canvas id="demo-canvas" width="400" height="240"></canvas></div>
-        <p class="muted" style="margin-top: var(--s-2); font-size: var(--fs-12)">CRT scanlines sit on the canvas only.</p>
-      </section>
-
-      <section class="sg-section">
-        <h2>Score digits</h2>
-        <div class="sg-row">
-          <span class="score">001337</span>
-          <span class="score score--big">99</span>
-        </div>
-      </section>
-
-      <section class="sg-section">
-        <h2>Modal and toast</h2>
-        <div class="sg-row">
-          <button class="btn btn--ghost" id="open-modal">Open modal</button>
-          <button class="btn btn--ghost" id="show-toast">Show toast</button>
-          <button class="btn btn--ghost" id="show-toast-danger">Show danger toast</button>
-        </div>
-        <dialog class="modal" id="modal" aria-labelledby="modal-title">
-          <h2 id="modal-title">Game over</h2>
-          <p class="score score--big">1337</p>
-          <label for="initials" class="hud__label">Your initials</label>
-          <input id="initials" maxlength="3" autocomplete="off"
-            style="display:block; width: 100%; margin-top: var(--s-2); padding: var(--s-3); background: var(--ink); color: var(--text); border: 2px solid var(--line); border-radius: var(--r-sm); font: 400 var(--fs-28)/1 var(--font-display); text-transform: uppercase;" />
-          <div class="modal__actions">
-            <button class="btn btn--primary" id="close-modal">Save</button>
-            <button class="btn btn--ghost" id="cancel-modal">Skip</button>
+        <section id="type">
+          <h2>Type</h2>
+          <p>Silkscreen for anything you would see on a marquee: titles, buttons, scores. Space Grotesk for everything you read.</p>
+          <div class="sg-stack">
+            <div class="sg-type" id="type-display"></div>
+            <div class="sg-type" id="type-body"></div>
           </div>
-        </dialog>
-      </section>
-    </main>
+        </section>
+
+        <section id="spacing">
+          <h2>Spacing</h2>
+          <p>Every gap is a step on the 4px grid.</p>
+          <div class="sg-space" id="space"></div>
+        </section>
+
+        <section id="shape">
+          <h2>Radius and shadow</h2>
+          <p>Two radii: 4 for controls, 12 for machines. Shadows are a hard 4px offset in the accent colour, never blurred. Set the accent with a sensor class.</p>
+          <div class="sg-row">
+            <div class="sg-box label" style="border-radius: var(--r-sm)">--r-sm 4</div>
+            <div class="sg-box label" style="border-radius: var(--r-lg)">--r-lg 12</div>
+            <div class="sg-box label" style="border-radius: var(--r-sm); box-shadow: var(--shadow-offset) var(--accent)">lime</div>
+            <div class="sg-box label accent-camera" style="border-radius: var(--r-sm); box-shadow: var(--shadow-offset) var(--accent)">.accent-camera</div>
+            <div class="sg-box label accent-mic" style="border-radius: var(--r-sm); box-shadow: var(--shadow-offset) var(--accent)">.accent-mic</div>
+            <div class="sg-box label accent-tilt" style="border-radius: var(--r-sm); box-shadow: var(--shadow-offset) var(--accent)">.accent-tilt</div>
+            <div class="sg-box label accent-danger" style="border-radius: var(--r-sm); box-shadow: var(--shadow-offset) var(--accent)">.accent-danger</div>
+          </div>
+        </section>
+
+        <section id="icons">
+          <h2>Icons</h2>
+          <p>Drawn on a 24 grid with a 2px square-capped stroke. Use icon(name) from src/ui.js.</p>
+          <div class="sg-icons" id="icons-row"></div>
+        </section>
+
+        <section id="buttons">
+          <h2>Buttons</h2>
+          <p>Coin-op keys: they lift on hover and sink into their shadow when pressed.</p>
+          <div class="sg-row">
+            <button class="btn btn--primary">Play</button>
+            <button class="btn btn--ghost">Scores</button>
+            <button class="btn btn--danger">Quit</button>
+            <button class="btn btn--primary" disabled>Soon</button>
+          </div>
+        </section>
+
+        <section id="pills">
+          <h2>Sensor pills</h2>
+          <p>Status lights for each sense. Off is hollow, on blinks, denied is a red cross. The label always says the state in words too.</p>
+          <div class="sg-row">
+            <span class="pill" data-sensor="camera" data-state="off">Camera off</span>
+            <span class="pill" data-sensor="camera" data-state="on">Camera on</span>
+            <span class="pill" data-sensor="mic" data-state="on">Mic on</span>
+            <span class="pill" data-sensor="tilt" data-state="on">Tilt on</span>
+            <span class="pill" data-sensor="mic" data-state="denied">Mic denied</span>
+          </div>
+        </section>
+
+        <section id="slider">
+          <h2>Slider</h2>
+          <p>For calibration: how loud counts as a shout, how far counts as a tilt. Takes the sensor's accent.</p>
+          <div class="sg-two">
+            <div class="field">
+              <div class="field__row"><label class="label" for="mic-gate">Mic sensitivity</label><output for="mic-gate" style="--accent: var(--cyan)"></output></div>
+              <input class="slider" id="mic-gate" type="range" min="0" max="100" value="60" style="--accent: var(--cyan)" />
+            </div>
+            <div class="field">
+              <div class="field__row"><label class="label" for="tilt-range">Tilt range</label><output for="tilt-range" style="--accent: var(--amber)"></output></div>
+              <input class="slider" id="tilt-range" type="range" min="10" max="60" value="30" style="--accent: var(--amber)" />
+            </div>
+            <div class="field">
+              <div class="field__row"><label class="label" for="vol">Volume</label><output for="vol"></output></div>
+              <input class="slider" id="vol" type="range" min="0" max="10" value="7" />
+            </div>
+            <div class="field">
+              <div class="field__row"><label class="label" for="off">Disabled</label><output for="off"></output></div>
+              <input class="slider" id="off" type="range" min="0" max="10" value="3" disabled />
+            </div>
+          </div>
+        </section>
+
+        <section id="cabinet">
+          <h2>Cabinet</h2>
+          <p>One arcade machine per game. Hover or keyboard focus lights the marquee in its sense colour, and in the lobby the 3D floor swells in that colour too. Shown lit here. Empty slots use the dashed outline.</p>
+          <div class="sg-cabs" id="cabs"></div>
+        </section>
+
+        <section id="hud">
+          <h2>HUD and game screen</h2>
+          <p>The bar above every game. The scanlines sit on the canvas only, never on the rest of the page.</p>
+          <div class="sg-stack" style="gap: var(--s-3)">
+            <div class="hud">
+              <div class="hud__side"><span class="label">Camera cab</span><span class="pill" data-sensor="camera" data-state="on">Camera on</span></div>
+              <span class="score">004200</span>
+              <div class="hud__side"><button class="btn btn--ghost">Pause</button><button class="btn btn--danger">Quit</button></div>
+            </div>
+            <div class="screen"><canvas id="demo-canvas" width="960" height="400"></canvas></div>
+          </div>
+        </section>
+
+        <section id="score">
+          <h2>Score digits</h2>
+          <p>Tabular figures so scores do not jitter as they count.</p>
+          <div class="sg-row" style="align-items: baseline">
+            <span class="score score--big">1337</span>
+            <span class="score">004200</span>
+            <span class="score score--sm">88</span>
+          </div>
+        </section>
+
+        <section id="privacy">
+          <h2>Privacy meter</h2>
+          <p>Shows the real number of bytes this site keeps in browser storage and cookies. It reads storage and never writes to it, so it should always say 0.</p>
+          <div class="privacy">
+            <span class="privacy__count"><span class="score" id="stored">0</span><span class="label">bytes</span></span>
+            <p><strong>Stored on this device.</strong> Your camera, mic and scores never leave this tab, and a reload wipes them.</p>
+          </div>
+        </section>
+
+        <section id="board">
+          <h2>Scoreboard</h2>
+          <p>Tonight's scores, held in memory. Sample rows below; the empty state is on the right.</p>
+          <div class="sg-two">
+            <div class="sg-panel">
+              <table class="board">
+                <thead><tr><th class="label">#</th><th class="label">Player</th><th class="label">Game</th><th class="label">Score</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>AJT</td><td>Camera cab</td><td class="score score--sm">4200</td></tr>
+                  <tr><td>2</td><td>MO</td><td>Mic cab</td><td class="score score--sm">3110</td></tr>
+                  <tr><td>3</td><td>KIT</td><td>Tilt cab</td><td class="score score--sm">980</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="sg-panel"><p class="muted">No scores yet tonight. Play a machine and yours goes here until someone reloads the page.</p></div>
+          </div>
+        </section>
+
+        <section id="modal">
+          <h2>Modal and input</h2>
+          <p>Native dialog, so Escape closes it and focus stays inside. Used for game over and initials.</p>
+          <button class="btn btn--ghost" id="open-modal">Open game over</button>
+          <dialog class="modal" id="dlg" aria-labelledby="dlg-title">
+            <form method="dialog" class="sg-stack" style="gap: var(--s-5)">
+              <h2 id="dlg-title">Game over</h2>
+              <span class="score score--big">1337</span>
+              <div class="field">
+                <label class="label" for="initials">Your initials</label>
+                <input class="input" id="initials" maxlength="3" autocomplete="off" placeholder="AAA" />
+              </div>
+              <div class="modal__actions" style="margin-top: 0">
+                <button class="btn btn--primary" value="save">Add to tonight's board</button>
+                <button class="btn btn--ghost" value="skip">Skip</button>
+              </div>
+            </form>
+          </dialog>
+        </section>
+
+        <section id="toast">
+          <h2>Toast</h2>
+          <p>Short status messages, read out by screen readers. Takes any accent.</p>
+          <div class="sg-row">
+            <button class="btn btn--ghost" id="t-ok">Show toast</button>
+            <button class="btn btn--ghost" id="t-mic">Mic toast</button>
+            <button class="btn btn--ghost" id="t-bad">Danger toast</button>
+          </div>
+        </section>
+      </main>
+    </div>
 
     <script type="module">
       import "/src/styles/tokens.css";
       import "/src/styles/components.css";
-      import { toast } from "/src/ui.js";
+      import { toast, bindSliders, storedBytes, icon } from "/src/ui.js";
 
+      const $ = (s) => document.querySelector(s);
       const colours = [
-        ["ink", "#0B0B14", "background"], ["panel", "#15152A", "surfaces"], ["line", "#2A2A4A", "borders"],
-        ["text", "#F2F2FF", "body text"], ["muted", "#9A9AC0", "secondary text"], ["lime", "#C6FF3D", "primary"],
+        ["ink", "#0B0B14", "the room"], ["panel", "#15152A", "machines, panels"], ["line", "#2A2A4A", "borders"],
+        ["text", "#F2F2FF", "body text"], ["muted", "#9A9AC0", "secondary text"], ["lime", "#C6FF3D", "primary action"],
         ["pink", "#FF3D81", "camera"], ["cyan", "#3DE0FF", "mic"], ["amber", "#FFB83D", "tilt"], ["red", "#FF4D4D", "danger"],
       ];
-      document.querySelector("#swatches").innerHTML = colours.map(([n, hex, use]) =>
-        `<div class="sg-swatch"><div style="background: var(--${n})"></div><p><strong>--${n}</strong><br>${hex}<br><span class="muted">${use}</span></p></div>`).join("");
+      $("#swatches").innerHTML = colours.map(([n, hex, use]) =>
+        `<div class="sg-swatch"><div style="background: var(--${n})"></div><p><code>--${n}</code><br><span class="muted">${hex} · ${use}</span></p></div>`).join("");
 
       const sizes = [64, 40, 28, 20, 16, 14, 12];
-      const row = (font, text) => sizes.map((s) =>
-        `<p style="font-family: var(${font}); font-size: var(--fs-${s})">${text}<small>--fs-${s} · ${s}px</small></p>`).join("");
-      document.querySelector("#type-display").innerHTML = row("--font-display", "Score 0123");
-      document.querySelector("#type-body").innerHTML = row("--font-body", "Lean left to dodge");
+      const rows = (font, text) => sizes.map((s) =>
+        `<span class="label">--fs-${s}</span><p style="font-family: var(${font}); font-size: var(--fs-${s})">${text}</p>`).join("");
+      $("#type-display").innerHTML = rows("--font-display", "Score 0123");
+      $("#type-body").innerHTML = rows("--font-body", "Lean left to dodge");
 
-      document.querySelector("#space").innerHTML = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16].map((n) =>
-        `<div><span style="width: var(--s-${n})"></span>--s-${n} · ${n * 4}px</div>`).join("");
+      $("#space").innerHTML = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16].map((n) =>
+        `<div><span class="label">--s-${n} · ${n * 4}</span><span style="width: var(--s-${n})"></span></div>`).join("");
 
-      const modal = document.querySelector("#modal");
-      document.querySelector("#open-modal").onclick = () => modal.showModal();
-      document.querySelector("#close-modal").onclick = () => { modal.close(); toast("Score saved"); };
-      document.querySelector("#cancel-modal").onclick = () => modal.close();
-      document.querySelector("#show-toast").onclick = () => toast("Camera is on. Nothing leaves your device.");
-      document.querySelector("#show-toast-danger").onclick = () => toast("Mic blocked. Use the space bar instead.", "var(--red)");
+      $("#icons-row").innerHTML = ["camera", "mic", "tilt", "empty"].map((n) =>
+        `<figure class="accent-${n}" style="color: ${n === "empty" ? "var(--muted)" : "var(--accent)"}">${icon(n)}<figcaption class="label">${n}</figcaption></figure>`).join("");
+
+      const cab = (sensor, name, hint) => `
+        <article class="cabinet accent-${sensor} is-lit">
+          <h3 class="cabinet__marquee">${name}</h3>
+          <div class="cabinet__screen">${icon(sensor)}</div>
+          <div class="cabinet__body">
+            <div class="cabinet__pills"><span class="pill" data-sensor="${sensor}" data-state="off">${sensor}</span></div>
+            <p class="cabinet__hint">${hint}</p>
+            <button class="btn btn--primary btn--block">Play</button>
+          </div>
+        </article>`;
+      $("#cabs").innerHTML =
+        cab("camera", "Camera cab", "Sample cabinet. Lean to steer; arrow keys work too.") +
+        cab("mic", "Mic cab", "Sample cabinet. Make noise to jump; space bar works too.") +
+        cab("tilt", "Tilt cab", "Sample cabinet. Tilt the phone; arrow keys work too.") +
+        `<article class="cabinet cabinet--empty">
+          <h3 class="cabinet__marquee">Slot 5</h3>
+          <div class="cabinet__screen">${icon("empty")}</div>
+          <div class="cabinet__body"><p class="cabinet__hint">No game in this machine yet.</p><button class="btn btn--primary btn--block" disabled>Soon</button></div>
+        </article>`;
+
+      bindSliders();
+      $("#stored").textContent = storedBytes();
+
+      const dlg = $("#dlg");
+      $("#open-modal").onclick = () => dlg.showModal();
+      dlg.addEventListener("close", () => { if (dlg.returnValue === "save") toast("Added to tonight's board"); });
+      $("#t-ok").onclick = () => toast("Camera on. Frames stay in this tab.");
+      $("#t-mic").onclick = () => toast("Listening. Nothing is recorded.", "var(--cyan)");
+      $("#t-bad").onclick = () => toast("Mic blocked. Use the space bar instead.", "var(--red)");
 
       // Static demo frame for the CRT screen.
-      const c = document.querySelector("#demo-canvas"), ctx = c.getContext("2d");
+      const c = $("#demo-canvas"), ctx = c.getContext("2d");
       const css = getComputedStyle(document.documentElement);
-      ctx.fillStyle = css.getPropertyValue("--pink"); ctx.fillRect(180, 170, 40, 40);
-      ctx.fillStyle = css.getPropertyValue("--lime"); [[60, 40], [260, 90], [140, 120]].forEach(([x, y]) => ctx.fillRect(x, y, 24, 24));
+      const col = (n) => css.getPropertyValue(`--${n}`);
+      ctx.fillStyle = col("line"); for (let x = 0; x < 960; x += 40) ctx.fillRect(x, 360, 36, 40);
+      ctx.fillStyle = col("pink"); ctx.fillRect(440, 300, 56, 56);
+      ctx.fillStyle = col("lime"); [[120, 80], [600, 140], [300, 200], [820, 60]].forEach(([x, y]) => ctx.fillRect(x, y, 28, 28));
+      ctx.fillStyle = col("red"); ctx.fillRect(700, 260, 40, 40);
     </script>
   </body>
 </html>

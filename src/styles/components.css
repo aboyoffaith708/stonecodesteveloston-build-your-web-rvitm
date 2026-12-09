@@ -122,12 +122,12 @@ a { color: var(--lime); text-underline-offset: 3px; text-decoration-thickness: 2
 .cabinet__pills { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .cabinet__hint { color: var(--muted); font-size: var(--fs-14); flex: 1; }
 /* Lit: hover or keyboard focus switches the marquee on */
-.cabinet:is(:hover, :focus-within):not(.cabinet--empty) {
+.cabinet:is(:hover, :focus-within, .is-lit):not(.cabinet--empty) {
   border-color: var(--accent);
   box-shadow: var(--shadow-offset) var(--accent);
   transform: translate(-2px, -2px);
 }
-.cabinet:is(:hover, :focus-within):not(.cabinet--empty) .cabinet__marquee { background: var(--accent); color: var(--ink); }
+.cabinet:is(:hover, :focus-within, .is-lit):not(.cabinet--empty) .cabinet__marquee { background: var(--accent); color: var(--ink); }
 .cabinet--empty { border-style: dashed; box-shadow: none; }
 .cabinet--empty .cabinet__marquee { color: var(--muted); }
 .cabinet--empty .cabinet__screen { border-style: dashed; color: var(--line); }
