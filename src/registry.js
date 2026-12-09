@@ -3,13 +3,12 @@ import { checkGame } from "./contract.js";
 
 // The five cabinets in the lobby, in order. Art is the cabinet screen image in public/art/.
 // versus: "split" = head to head on one camera, "pass" = pass and play. Sensors here are the plan until a game file exists; the file then wins.
-// ponytail: sensor choices per game are a first guess, change them here when the games are designed.
 const LINEUP = [
-  { id: "pew-pew", versus: "pass", name: "Pew Pew", sensors: ["camera", "mic"], art: "/art/pewpew.webp" },
-  { id: "chomp", versus: "pass", name: "Chomp", sensors: ["camera"], art: "/art/chomp.webp" },
-  { id: "jump-run", versus: "split", name: "Jump Run", sensors: ["mic"], art: "/art/jumprun.webp" },
+  { id: "pew-pew", versus: "pass", name: "Pew Pew", sensors: ["camera", "mic", "tilt"], art: "/art/pewpew.webp" },
+  { id: "chomp", versus: "pass", name: "Chomp", sensors: ["camera", "tilt"], art: "/art/chomp.webp" },
+  { id: "jump-run", versus: "split", name: "Jump Run", sensors: ["camera"], art: "/art/jumprun.webp" },
   { id: "duck", versus: "split", name: "Duck", sensors: ["camera"], art: "/art/duck.webp" },
-  { id: "tilt", versus: "split", name: "Tilt", sensors: ["tilt"], art: "/art/tilt.webp" },
+  { id: "tilt", versus: "split", name: "Tilt", sensors: ["camera", "tilt"], art: "/art/tilt.webp" },
 ];
 
 const loaded = new Map();

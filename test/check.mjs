@@ -77,4 +77,26 @@ assert.equal(d.jaw, 0.7);
 pts[263] = { x: 0.4, y: 0.55 };
 assert.ok(describe(pts, null).roll !== 0, "tilted eyes give roll");
 
+// Chomp maze: 11 x 11, closed border, every pickup reachable from the start, chasers step toward the player.
+const { MAZE, stepToward } = await import("../src/games/chomp.js");
+assert.equal(MAZE.length, 11);
+MAZE.forEach((r, y) => {
+  assert.equal(r.length, 11, `row ${y} is 11 wide`);
+  if (y === 0 || y === 10) assert.equal(r, "###########");
+  else assert.ok(r[0] === "#" && r[10] === "#", `row ${y} border closed`);
+});
+const walls = MAZE.map((r) => [...r].map((c) => c === "#"));
+const start = MAZE.flatMap((r, y) => [...r].map((c, x) => (c === "P" ? [x, y] : null))).find(Boolean);
+const seen = new Set([start.join()]), queue = [start];
+while (queue.length) {
+  const [x, y] = queue.shift();
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const n = [x + dx, y + dy];
+    if (!walls[n[1]][n[0]] && !seen.has(n.join())) { seen.add(n.join()); queue.push(n); }
+  }
+}
+MAZE.forEach((r, y) => [...r].forEach((c, x) => { if (c !== "#") assert.ok(seen.has(`${x},${y}`), `cell ${x},${y} reachable`); }));
+assert.deepEqual(stepToward(walls, 1, 1, 3, 1), [2, 1], "chaser steps along the corridor");
+assert.deepEqual(stepToward(walls, 1, 1, 1, 1), [1, 1], "already there stays put");
+
 console.log("All checks passed.");
