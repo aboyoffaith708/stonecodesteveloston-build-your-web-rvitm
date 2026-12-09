@@ -5,7 +5,35 @@
 // Score is distance. One hit ends the run. Head to head: two lanes, the same obstacles, last one running wins.
 import { tokens, bag, loop, keys, text, seeded, drawCamera } from "../kit.js";
 
-const CALIBRATE = 1.5, UP = 0.06, DOWN = 0.07;
+const CALIBRATE = 1.5;
+
+// Head as a jump/duck switch. Pure, so it can be tested with recorded head movements.
+// - y is smoothed, and must stay above the jump line for 2 frames, so tracker jitter cannot jump you.
+// - One jump per raise: the head must drop back near neutral before the next jump can fire.
+// - Lines scale with face size (box height), so sitting closer or further away feels the same.
+// - Neutral follows slow posture drift (leaning back after pressing Start) while the head is between the lines.
+export function headSwitch() {
+  let base = null, smooth = null, upFrames = 0, armed = true;
+  return {
+    calibrate(samples) {
+      if (samples.length) base = [...samples].sort((a, c) => a - c)[samples.length >> 1];
+    },
+    get ready() { return base != null; },
+    update(y, h) {
+      if (base == null) base = y; // no calibration samples: start from wherever the head is now
+      smooth = smooth == null ? y : smooth + (y - smooth) * 0.5;
+      const up = Math.max(0.035, h * 0.28), down = Math.max(0.04, h * 0.32); // ponytail: tune 0.28 / 0.32 if jumps feel too hard or too easy
+      const dy = smooth - base;
+      const isUp = dy < -up, isDown = dy > down;
+      upFrames = isUp ? upFrames + 1 : 0;
+      const jump = armed && upFrames >= 2;
+      if (jump) armed = false;
+      if (dy > -up * 0.5) armed = true;
+      if (!isUp && !isDown) base += (smooth - base) * 0.01;
+      return { jump, duck: isDown, upLine: base - up, downLine: base + down, y: smooth };
+    },
+  };
+}
 let b = null, stopLoop = null;
 
 export default {
@@ -33,7 +61,7 @@ export default {
       return course[i];
     };
 
-    const mk = (x0, w, colour, label, up, down) => ({ x0, w, colour, label, up, down, y: 0, vy: 0, ducking: 0, dist: 0, alive: true, samples: [], calibY: null, touchY: null, swiped: false, tapDuck: 0 });
+    const mk = (x0, w, colour, label, up, down) => ({ x0, w, colour, label, up, down, y: 0, vy: 0, ducking: 0, dist: 0, alive: true, samples: [], head: headSwitch(), lines: null, jumpBuffer: 0, flash: 0, touchY: null, swiped: false, tapDuck: 0 });
     const lanes = versus
       ? [mk(0, W / 2, C.pink, "1P", "w", "s"), mk(W / 2, W / 2, C.cyan, "2P", "arrowup", "arrowdown")]
       : [mk(0, W, C.yellow, "", "arrowup", "arrowdown")];
@@ -57,17 +85,23 @@ export default {
       lanes.forEach((l, i) => {
         const f = faceFor(i);
         if (calibrating) { if (f) l.samples.push(f.y); return; }
-        if (l.calibY == null && l.samples.length) l.calibY = l.samples.sort((a, c) => a - c)[l.samples.length >> 1];
+        if (!l.head.ready) l.head.calibrate(l.samples);
         if (!l.alive) return;
         const soloKeys = !versus && (l === lanes[0]);
-        const headUp = f && l.calibY != null && f.y < l.calibY - UP;
-        const headDown = f && l.calibY != null && f.y > l.calibY + DOWN;
-        const wantJump = headUp || k.pressed(l.up) || (soloKeys && k.pressed("w", " ")) || l.tapJump;
+        const head = f ? l.head.update(f.y, f.box.h) : null;
+        l.lines = head;
+        if (head?.jump) l.flash = 0.25;
+        l.flash = Math.max(0, l.flash - dt);
+        const headDown = !!head?.duck;
+        // A jump asked for just before landing still happens on landing.
+        if (head?.jump || k.pressed(l.up) || (soloKeys && k.pressed("w", " ")) || l.tapJump) l.jumpBuffer = 0.2;
+        l.jumpBuffer = Math.max(0, l.jumpBuffer - dt);
+        const wantJump = l.jumpBuffer > 0;
         l.tapJump = false;
         l.tapDuck = Math.max(0, l.tapDuck - dt);
         l.ducking = headDown || k.held(l.down) || (soloKeys && k.held("s")) || l.tapDuck > 0;
-        if (wantJump && l.y === 0) l.vy = -1050;
-        l.vy += 2700 * dt;
+        if (wantJump && l.y === 0) { l.vy = -1150; l.jumpBuffer = 0; }
+        l.vy += 3200 * dt;
         l.y = Math.min(0, l.y + l.vy * dt);
         if (l.y === 0) l.vy = 0;
         l.dist += speed * dt;
@@ -126,12 +160,14 @@ export default {
       if (api.video && drawCamera(ctx, api.video, px, py, pw, ph)) {
         ctx.strokeStyle = C.line; ctx.lineWidth = 3; ctx.strokeRect(px, py, pw, ph);
         lanes.forEach((l, i) => {
-          if (l.calibY == null) return;
+          const ln = l.lines;
+          if (!ln) return;
           const x0 = versus ? px + i * (pw / 2) : px, w = versus ? pw / 2 : pw;
-          ctx.fillStyle = C.cyan; ctx.fillRect(x0, py + (l.calibY - UP) * ph, w, 3);
-          ctx.fillStyle = C.orange; ctx.fillRect(x0, py + (l.calibY + DOWN) * ph, w, 3);
+          ctx.fillStyle = C.cyan; ctx.fillRect(x0, py + ln.upLine * ph, w, 3);
+          ctx.fillStyle = C.orange; ctx.fillRect(x0, py + ln.downLine * ph, w, 3);
           const f = faceFor(i);
-          if (f) { ctx.fillStyle = l.colour; ctx.beginPath(); ctx.arc(px + f.x * pw, py + f.y * ph, 6, 0, Math.PI * 2); ctx.fill(); }
+          // The dot is the smoothed head height the game actually uses; cyan for a moment when a jump fires.
+          if (f) { ctx.fillStyle = l.flash > 0 ? C.cyan : l.colour; ctx.beginPath(); ctx.arc(px + f.x * pw, py + ln.y * ph, 7, 0, Math.PI * 2); ctx.fill(); }
         });
         text(ctx, "Jump", px + 6, py + 18, { size: 14, color: C.cyan });
         text(ctx, "Duck", px + 6, py + ph - 8, { size: 14, color: C.orange });

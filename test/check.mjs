@@ -99,4 +99,35 @@ MAZE.forEach((r, y) => [...r].forEach((c, x) => { if (c !== "#") assert.ok(seen.
 assert.deepEqual(stepToward(walls, 1, 1, 3, 1), [2, 1], "chaser steps along the corridor");
 assert.deepEqual(stepToward(walls, 1, 1, 1, 1), [1, 1], "already there stays put");
 
+// Jump Run head switch: jitter does not jump, one raise = one jump, ducking works, neutral follows posture.
+const { headSwitch } = await import("../src/games/jumprun.js");
+const H = 0.3; // face box height
+let sw = headSwitch();
+sw.calibrate([0.5, 0.5, 0.5]);
+let jumps = 0;
+for (let i = 0; i < 120; i++) jumps += sw.update(0.5 + Math.sin(i) * 0.03, H).jump ? 1 : 0; // jitter well inside the lines
+assert.equal(jumps, 0, "jitter never jumps");
+jumps = 0;
+for (let i = 0; i < 30; i++) jumps += sw.update(0.35, H).jump ? 1 : 0; // head raised and held
+assert.equal(jumps, 1, "holding the head up jumps once");
+for (let i = 0; i < 10; i++) sw.update(0.5, H);
+let again = false;
+for (let i = 0; i < 10; i++) again ||= sw.update(0.35, H).jump;
+assert.ok(again, "back to neutral re-arms the next jump");
+for (let i = 0; i < 10; i++) sw.update(0.5, H);
+let ducked = false;
+for (let i = 0; i < 10; i++) ducked ||= sw.update(0.65, H).duck;
+assert.ok(ducked, "head below the lower line ducks");
+sw = headSwitch();
+sw.calibrate([0.6]); // calibrated while leaning in
+jumps = 0;
+for (let i = 0; i < 400; i++) jumps += sw.update(0.6 - Math.min(i, 200) * 0.0002, H).jump ? 1 : 0; // slowly sits back up by 0.04
+assert.equal(jumps, 0, "slow posture drift does not trigger jumps");
+sw = headSwitch();
+sw.calibrate([0.5]);
+for (let i = 0; i < 10; i++) sw.update(0.5, H);
+let glitch = sw.update(0.3, H).jump; // one bad tracker frame
+for (let i = 0; i < 10; i++) glitch ||= sw.update(0.5, H).jump;
+assert.equal(glitch, false, "a single glitchy frame does not jump");
+
 console.log("All checks passed.");
