@@ -4,14 +4,19 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
+    "copy-mediapipe": "mkdir -p public/mediapipe && cp node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.* public/mediapipe/",
+    "predev": "npm run copy-mediapipe",
     "dev": "vite",
+    "prebuild": "npm run copy-mediapipe",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node test/check.mjs"
   },
   "devDependencies": {
     "vite": "^8.4.2"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "^1.3.0",
     "three": "^0.187.0"
   }
 }
