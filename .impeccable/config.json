@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "createdAt": "2026-12-09T06:46:20.622Z",
+        "reason": "user specified Space Grotesk for body type in the sensor-rush brief"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "styleguide.html"
+        ],
+        "createdAt": "2026-12-09T06:46:20.642Z",
+        "reason": "styleguide intentionally lists every step of the type scale side by side; page headings are 40/28/20 per user spec"
+      }
+    ]
+  }
+}
