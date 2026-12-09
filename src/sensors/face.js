@@ -19,22 +19,34 @@ export function loadFaceDetector() {
 }
 
 let lastTs = 0;
-// Biggest face in the video as a box in 0..1 units, already mirrored to match a selfie view. Null if none.
-export function findFace(detector, video) {
-  if (!video.videoWidth) return null;
+const area = (f) => f.w * f.h;
+// Every face in the video as boxes in 0..1 units, already mirrored to match a selfie view, biggest first.
+export function findFaces(detector, video) {
+  if (!video.videoWidth) return [];
   const ts = Math.max(performance.now(), lastTs + 1); // the model needs strictly increasing timestamps
   lastTs = ts;
-  const faces = detector.detectForVideo(video, ts).detections;
-  if (!faces.length) return null;
-  const b = faces.map((f) => f.boundingBox).sort((p, q) => q.width * q.height - p.width * p.height)[0];
   const w = video.videoWidth, h = video.videoHeight;
-  return { x: 1 - (b.originX + b.width) / w, y: b.originY / h, w: b.width / w, h: b.height / h };
+  return detector.detectForVideo(video, ts).detections
+    .map(({ boundingBox: b }) => ({ x: 1 - (b.originX + b.width) / w, y: b.originY / h, w: b.width / w, h: b.height / h }))
+    .sort((p, q) => area(q) - area(p));
+}
+
+// Head to head: the biggest face on the left half is Player 1, on the right half Player 2.
+export function splitFaces(faces) {
+  const centre = (f) => f.x + f.w / 2;
+  return { p1: faces.find((f) => centre(f) < 0.5) ?? null, p2: faces.find((f) => centre(f) >= 0.5) ?? null };
 }
 
 // The guide box players must fit their head into, in the same 0..1 units.
 export const GUIDE = { x: 0.34, y: 0.1, w: 0.32, h: 0.8 };
 
+// Head to head: one box per player, left and right.
+export const GUIDES2 = [
+  { x: 0.06, y: 0.1, w: 0.36, h: 0.8 },
+  { x: 0.58, y: 0.1, w: 0.36, h: 0.8 },
+];
+
 // True when the face sits fully inside the guide and is not so small it could be someone across the room.
-export function faceFits(face, g = GUIDE) {
-  return !!face && face.x >= g.x && face.y >= g.y && face.x + face.w <= g.x + g.w && face.y + face.h <= g.y + g.h && face.h >= 0.18;
+export function faceFits(face, g = GUIDE, minH = 0.18) {
+  return !!face && face.x >= g.x && face.y >= g.y && face.x + face.w <= g.x + g.w && face.y + face.h <= g.y + g.h && face.h >= minH;
 }
