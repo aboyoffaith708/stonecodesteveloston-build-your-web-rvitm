@@ -1,9 +1,10 @@
-// Tonight's scores. Memory only: never written to any storage, gone on reload.
-const scores = [];
+// Best score per game for this session. Memory only: never written to any storage, gone when the tab closes.
+const best = new Map();
 
-export function addScore(game, initials, score) {
-  scores.push({ game, initials: initials.slice(0, 3).toUpperCase() || "???", score });
-  scores.sort((a, b) => b.score - a.score);
+export const bestScore = (id) => best.get(id) ?? null;
+
+export function record(id, score) {
+  const isBest = !best.has(id) || score > best.get(id);
+  if (isBest) best.set(id, score);
+  return isBest;
 }
-
-export const topScores = (n = 5) => scores.slice(0, n);
