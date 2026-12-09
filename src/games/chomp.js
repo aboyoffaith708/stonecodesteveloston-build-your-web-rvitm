@@ -1,7 +1,7 @@
 // Chomp: an 11 x 11 grid maze full of pickups, with 2 chasers that path toward you.
 // You only move when you chomp: each open-then-close of your mouth advances one cell.
-// Point your head up, down, left or right of centre to pick the direction (shown on your player).
-// Fallback: arrow keys to aim, space to chomp. On a phone: tilt to aim, tap to chomp.
+// Point your index finger up, down, left or right to pick the direction (shown on your player).
+// No hand in view: aim with your head instead. Fallback: arrow keys to aim, space to chomp. On a phone: tilt to aim, tap to chomp.
 // 60 seconds. 10 per pickup, a bonus for clearing the maze. Getting caught ends the game.
 import { tokens, bag, loop, keys, text, quick } from "../kit.js";
 
@@ -48,7 +48,7 @@ export default {
   name: "Chomp",
   sensors: ["camera", "tilt"],
   versus: "pass",
-  hint: "Point with your head, then chomp (open and close your mouth) to move one step. Grab every dot, dodge the two chasers. No camera? Arrows to aim, space to chomp.",
+  hint: "Point your finger up, down, left or right to aim, then open and close your mouth to move one step and eat. Grab every dot, dodge the two chasers. No camera? Arrows to aim, Space to chomp.",
 
   start(canvas, ctx, onDone, api = {}) {
     const W = canvas.width, H = canvas.height, C = tokens();
@@ -69,7 +69,7 @@ export default {
     }));
     const total = dots.size;
 
-    let dir = "up", score = 0, armed = false, jawShown = 0, chaseIn = 1.2, over = false, endIn = 0, endText = "";
+    let dir = "up", aimBy = "keys", score = 0, armed = false, jawShown = 0, chaseIn = 1.2, over = false, endIn = 0, endText = "";
     const calib = { xs: [], ys: [], x: null, y: null };
 
     const chomp = () => {
@@ -88,15 +88,20 @@ export default {
       }
 
       if (!over && !calibrating) {
-        // Aim: head offset from centre, then phone tilt, then arrow keys
-        if (f && calib.x != null) {
+        // Aim: pointing finger, then head offset from centre, then phone tilt, then arrow keys
+        const hand = api.hand?.();
+        if (hand?.dir) { dir = hand.dir; aimBy = "finger"; }
+        else if (hand) aimBy = "finger"; // hand in view but finger curled: keep the last direction
+        else if (f && calib.x != null) {
+          aimBy = "head";
           const dx = f.x - calib.x, dy = f.y - calib.y;
           if (Math.max(Math.abs(dx), Math.abs(dy)) > AIM) dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up";
         } else if (api.tilt?.active()) {
+          aimBy = "tilt";
           const tx = api.tilt.x(), ty = api.tilt.y();
           if (Math.max(Math.abs(tx), Math.abs(ty)) > 0.25) dir = Math.abs(tx) > Math.abs(ty) ? (tx > 0 ? "right" : "left") : ty > 0 ? "down" : "up";
         }
-        for (const d of ["up", "down", "left", "right"]) if (k.pressed(`arrow${d}`)) dir = d;
+        for (const d of ["up", "down", "left", "right"]) if (k.pressed(`arrow${d}`)) { dir = d; aimBy = "keys"; }
 
         // Chomp: mouth open past OPEN, then closed below CLOSED, is one step. Space or tap also chomp.
         jawShown = f ? f.jaw : Math.max(0, jawShown - dt * 4);
@@ -165,6 +170,9 @@ export default {
       ctx.fillStyle = C.pink; ctx.fillRect(W - 220, 96, 160 * Math.min(1, jawShown), 18);
       ctx.fillStyle = C.yellow; ctx.fillRect(W - 220 + 160 * OPEN, 90, 3, 30);
       if (!f) text(ctx, "Space or tap", W - 220, 150, { size: 18, color: C.muted, font: "body" });
+      text(ctx, "AIM", W - 220, 210, { size: 22, color: C.muted });
+      text(ctx, { finger: "Finger", head: "Head", tilt: "Tilt", keys: "Arrow keys" }[aimBy], W - 220, 244, { size: 22, color: aimBy === "finger" ? C.cyan : C.text, font: "body" });
+      if (api.video?.videoWidth && aimBy !== "finger" && f) text(ctx, "Point a finger to aim", W - 220, 274, { size: 16, color: C.muted, font: "body" });
       if (calibrating) text(ctx, "Look straight ahead", W / 2, oy - 14, { size: 28, color: C.text, align: "center" });
       if (over) text(ctx, endText, W / 2, H / 2, { size: 64, color: endText === "Caught!" ? C.red : C.green, align: "center" });
     });

@@ -130,4 +130,13 @@ let glitch = sw.update(0.3, H).jump; // one bad tracker frame
 for (let i = 0; i < 10; i++) glitch ||= sw.update(0.5, H).jump;
 assert.equal(glitch, false, "a single glitchy frame does not jump");
 
+// Finger pointing: mirrored like a selfie, curled finger gives no direction.
+const { pointing } = await import("../src/sensors/hand.js");
+const hand = (tip) => { const p = Array.from({ length: 21 }, () => ({ x: 0.5, y: 0.7 })); p[0] = { x: 0.5, y: 0.8 }; p[5] = { x: 0.5, y: 0.6 }; p[8] = tip; return p; };
+assert.equal(pointing(hand({ x: 0.5, y: 0.4 })).dir, "up");
+assert.equal(pointing(hand({ x: 0.5, y: 0.8 })).dir, "down");
+assert.equal(pointing(hand({ x: 0.3, y: 0.6 })).dir, "right", "camera-left is the player's right in a mirror");
+assert.equal(pointing(hand({ x: 0.7, y: 0.6 })).dir, "left");
+assert.equal(pointing(hand({ x: 0.5, y: 0.57 })), null, "curled finger does not point");
+
 console.log("All checks passed.");

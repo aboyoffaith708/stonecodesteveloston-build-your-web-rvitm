@@ -6,6 +6,7 @@
 // Versus can be a single round or best of 3, then a winner screen with the robot host.
 import * as sensors from "./sensors/manager.js";
 import { loadFaceTracker, track, splitFaces, faceFits, GUIDE, GUIDES2 } from "./sensors/face.js";
+import { loadHandTracker, trackHand } from "./sensors/hand.js";
 import * as mic from "./sensors/mic.js";
 import * as tilt from "./sensors/tilt.js";
 import * as board from "./scores.js";
@@ -246,6 +247,17 @@ export function createRunner(root, { onExit, onScores }) {
       return cache.faces;
     };
 
+    // Hands load the first time a game asks for one (only Chomp does), and are read at most ~20 times a second.
+    let hands = null, handCache = { t: -1, hand: null };
+    const handNow = () => {
+      if (!sensors.isOn("camera") || fallback.has("camera")) return null;
+      if (!hands) { hands = loadHandTracker().then((h) => (hands = h)).catch(() => null); return null; }
+      if (hands instanceof Promise) return null;
+      const now = performance.now();
+      if (now - handCache.t > 50) handCache = { t: now, hand: trackHand(hands, sensors.video) };
+      return handCache.hand;
+    };
+
     return new Promise((resolve) => {
       let finished = false;
       current = game;
@@ -262,6 +274,7 @@ export function createRunner(root, { onExit, onScores }) {
         sensors,
         face: () => biggest(facesNow()),
         faces: () => splitFaces(facesNow()),
+        hand: handNow,
         video: sensors.video,
         mic: { level: () => (sensors.isOn("mic") ? mic.level() : 0), onSpike: mic.onSpike, threshold: mic.threshold, active: () => sensors.isOn("mic") },
         tilt: { x: () => (tilt.isRunning() ? tilt.x() : 0), y: () => (tilt.isRunning() ? tilt.y() : 0), active: () => tilt.isRunning() && tilt.hasReading() },
